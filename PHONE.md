@@ -4,6 +4,13 @@
 Sign-in hashes passwords with the browser's crypto API, which only works on HTTPS (or localhost).
 A plain `http://192.168.x.x` address will not let you sign in. Both options below use HTTPS.
 
+## Private use (recommended)
+Option A keeps everything on your own Wi-Fi: nothing is uploaded, and nobody outside your network can open it.
+Windows shortcut: double-click `start-on-phone.bat`. It installs packages once, shows your PC address, and starts the server.
+Put the project in a normal folder such as `C:\dev\finexpenser`, not inside OneDrive (OneDrive slows or breaks `node_modules`).
+A Vercel link (Option B) is public to anyone who has the address. Password protection for it is a paid Vercel feature.
+Phone not connecting? Use the same Wi-Fi as the PC (not guest Wi-Fi or mobile data, and turn off any VPN), and allow Node.js through Windows Firewall on Private networks.
+
 ## Option A: same Wi-Fi, from your PC (quick test)
 1. In the project folder: `npm install` then `npm run dev:phone`
 2. Vite prints a **Network** address such as `https://192.168.1.25:5173/`.
@@ -17,8 +24,9 @@ The PC must stay on and running the command.
 
 ## Option B: put it online (works anywhere, no PC needed)
 1. Push the project to GitHub.
-2. In Vercel: Add New, Project, import the repo. Framework preset Vite, build `npm run build`, output `dist`.
-3. Open the `https://....vercel.app` address on your phone.
+2. Make sure GitHub shows the `src` folder next to `package.json` (run `git add -A` then `git status`, which must list `src/main.jsx`).
+3. In Vercel: Add New, Project, import the repo. Framework preset Vite, build `npm run build`, output `dist`.
+4. Open the `https://....vercel.app` address on your phone.
 Netlify and Cloudflare Pages work the same way.
 
 ## Install it like an app
