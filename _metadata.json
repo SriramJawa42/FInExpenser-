@@ -1,0 +1,91 @@
+{
+  "hash": "c2ca03f6",
+  "configHash": "a94efc9c",
+  "lockfileHash": "027466f4",
+  "browserHash": "ff0bd925",
+  "optimized": {
+    "react": {
+      "src": "../../react/index.js",
+      "file": "react.js",
+      "fileHash": "96c506e2",
+      "needsInterop": true
+    },
+    "react-dom": {
+      "src": "../../react-dom/index.js",
+      "file": "react-dom.js",
+      "fileHash": "6b681a86",
+      "needsInterop": true
+    },
+    "react/jsx-dev-runtime": {
+      "src": "../../react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "1aa73acd",
+      "needsInterop": true
+    },
+    "react/jsx-runtime": {
+      "src": "../../react/jsx-runtime.js",
+      "file": "react_jsx-runtime.js",
+      "fileHash": "0cae25c6",
+      "needsInterop": true
+    },
+    "@capacitor/core": {
+      "src": "../../@capacitor/core/dist/index.js",
+      "file": "@capacitor_core.js",
+      "fileHash": "9dbe06e5",
+      "needsInterop": false
+    },
+    "@capacitor/filesystem": {
+      "src": "../../@capacitor/filesystem/dist/esm/index.js",
+      "file": "@capacitor_filesystem.js",
+      "fileHash": "62bb01a2",
+      "needsInterop": false
+    },
+    "@capacitor/share": {
+      "src": "../../@capacitor/share/dist/esm/index.js",
+      "file": "@capacitor_share.js",
+      "fileHash": "5e1b5f43",
+      "needsInterop": false
+    },
+    "lucide-react": {
+      "src": "../../lucide-react/dist/esm/lucide-react.js",
+      "file": "lucide-react.js",
+      "fileHash": "336189b8",
+      "needsInterop": false
+    },
+    "react-dom/client": {
+      "src": "../../react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "232e898e",
+      "needsInterop": true
+    },
+    "tesseract.js": {
+      "src": "../../tesseract.js/src/index.js",
+      "file": "tesseract__js.js",
+      "fileHash": "cf788dec",
+      "needsInterop": true
+    }
+  },
+  "chunks": {
+    "web-H3KQ4EUE": {
+      "file": "web-H3KQ4EUE.js"
+    },
+    "web-H2TLWSSO": {
+      "file": "web-H2TLWSSO.js"
+    },
+    "chunk-EJTTOCY5": {
+      "file": "chunk-EJTTOCY5.js"
+    },
+    "chunk-YHPANKLD": {
+      "file": "chunk-YHPANKLD.js"
+    },
+    "chunk-DLHLIO44": {
+      "file": "chunk-DLHLIO44.js"
+    },
+    "chunk-7INUHFA7": {
+      "file": "chunk-7INUHFA7.js"
+    },
+    "chunk-PR4QN5HX": {
+      "file": "chunk-PR4QN5HX.js"
+    }
+  }
+}
