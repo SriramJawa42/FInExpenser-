@@ -1,0 +1,32 @@
+import { useCallback, useSyncExternalStore } from "react";
+import { KEYS } from "./auth/store";
+
+const DEFAULT = () => ({
+  tx: [], rec: [], budget: 20000, currency: "INR",
+  tasks: [], taskLists: ["To-Do", "Grocery", "Financial"], groups: [],
+});
+const cache = new Map();
+const listeners = new Set();
+
+function load(id) {
+  try { const r = localStorage.getItem(KEYS.data(id)); return { ...DEFAULT(), ...(r ? JSON.parse(r) : {}) }; } catch { return DEFAULT(); }
+}
+export const getData = (id) => { if (!cache.has(id)) cache.set(id, load(id)); return cache.get(id); };
+export function updateData(id, fn) {
+  const next = fn(getData(id));
+  cache.set(id, next);
+  try { localStorage.setItem(KEYS.data(id), JSON.stringify(next)); } catch { /* storage unavailable */ }
+  listeners.forEach((l) => l());
+}
+export function dropData(id) {
+  cache.delete(id);
+  try { localStorage.removeItem(KEYS.data(id)); } catch { /* ignore */ }
+  listeners.forEach((l) => l());
+}
+const subscribe = (l) => { listeners.add(l); return () => listeners.delete(l); };
+
+export function useUserData(id) {
+  const data = useSyncExternalStore(subscribe, () => getData(id));
+  const update = useCallback((fn) => updateData(id, fn), [id]);
+  return [data, update];
+}

@@ -1,0 +1,30 @@
+{
+  "note": "Logic of these modules is frozen. Run: npm run verify-frozen",
+  "files": {
+    "src/utils.js": "0abc83787b995bf337ccbd3cb5cd924caa613e7a7df1676854b78d0253059404",
+    "src/reports.js": "a582dc7a85f451c1c5830f7fa9d58a4e2c3313d734b4e4afa1f0fadeb1e690ed",
+    "src/dataStore.js": "98a5ec9571a1d75ae36c88d94e80822485b0bf4e9bde64daa5498efb8d65d12c",
+    "src/useData.js": "8c9042902aab11ae6e8bba209e1657f9f63bcc543036a89a025c2416a4de412b",
+    "src/options.jsx": "499fa24d7eb035e6fb2496b73588a1448b218c424a34d0b0cdf9833b5b1c25f6",
+    "src/main.jsx": "82153ab658a1a0d9e95950279ccb55b1a127cd8801499e845430f13e1f3b0432",
+    "src/auth/AuthContext.jsx": "d607005ea0fe9e57b091a1fe81bb5dacb57f18fe27d8981fccdcf1b37dfbdf21",
+    "src/auth/crypto.js": "f39ffe6acbe510436f2f2e4f2c453b401e8f19c93a8fbcdfd31bedaafcea72e7",
+    "src/auth/permissions.js": "af79f4d126db79935b50fc50321032eccce4546679cc0272c39cd6cc45f210b1",
+    "src/auth/store.js": "536e7b740ce90f1a73c5b143f6c7238cedef4ad03fdedb1a4de884640cf4ea5e",
+    "src/components/AddModal.jsx": "1f904d83f6991c95c432622e8e891341fcdd9b387f88853a4ea2ece41d2e4491",
+    "src/components/OptionAdmin.jsx": "4e541641cbc29b2c9a4651625464bded3e53410fc6a7c27a48bdc35f505cb18b",
+    "src/components/Donut.jsx": "a250782d44462ba453a772d4ea357b3a101fa9ae537d555d1522bafadab29f46",
+    "src/components/TxList.jsx": "6cfc76cdbfc2e07a932a6bb8601771a7e818fbcd70f13ab504206aec944637d3",
+    "src/pages/Dashboard.jsx": "ad15763413a6ae238aac15b790013d54066ebf15624db21fa63c328512063f6c",
+    "src/pages/Insights.jsx": "5937a5769c235d690bc89457621f59b297a22a8544edac72bbf02b27c9629ede",
+    "src/pages/Settings.jsx": "727687365ff7859f6683f50f67cc5c7747f1839857545f69194f493ca455460c",
+    "src/pages/Tasks.jsx": "5391576fa58bebe586dd5597511010318410de3f52ea738926c185925038ee1e",
+    "src/pages/Split.jsx": "5b3eb0cab2de1a20a3c19746d1e2d9f106ee64084741b13f9a17cb1af0917870",
+    "src/pages/Calculators.jsx": "d100e4569b895c36d93e65c757ea1182e5da394f204805c87e1092e2fa3d4704",
+    "src/pages/Hub.jsx": "4647fcf61ba89b64405c097f3c99f54090555179ac845325613c931ddcf36386",
+    "src/pages/Users.jsx": "18a1d1d19b23fdf22d9c0e3270861bd659c7da2c34a7e3091efff256ba85b5fe",
+    "src/pages/Audit.jsx": "baf1f6274faf5c9a90d29de99b604a467ae0453255785d55c083c100d7fa3723",
+    "src/pages/Profile.jsx": "0c346c6325da773d37fe3381310f12df2e4910329a675169cf0b858b3b061d54",
+    "src/pages/Login.jsx": "2e9ba90a4a56ef038c22faa47692d036b72f77468eda64bca1fb13f669ba192a"
+  }
+}
