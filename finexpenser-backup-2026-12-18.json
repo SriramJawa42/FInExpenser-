@@ -1,0 +1,272 @@
+{
+  "app": "finexpenser",
+  "version": 3,
+  "exportedAt": "2026-12-18T03:08:53.833Z",
+  "data": {
+    "tx": [
+      {
+        "id": "mxh1nppvuigea",
+        "type": "expense",
+        "amount": 40,
+        "category": "Travel",
+        "method": "Card",
+        "date": "2026-12-10",
+        "note": "ICICI credit card",
+        "receiptId": "mxh1nppvkkoyq"
+      },
+      {
+        "type": "expense",
+        "amount": 650,
+        "category": "Travel",
+        "method": "Cash",
+        "date": "2026-12-09",
+        "note": "Sabarimala irumudi",
+        "id": "mxh1owjjiapff"
+      },
+      {
+        "type": "expense",
+        "amount": 200,
+        "category": "Fuel",
+        "method": "Card",
+        "date": "2026-12-09",
+        "note": "SBI card",
+        "id": "mxh1pgttlzgpb"
+      },
+      {
+        "id": "mxh1wq2t0hoz2",
+        "rid": "mxh1wq2q849fm",
+        "type": "expense",
+        "amount": 8500,
+        "category": "Rent",
+        "method": "Cash",
+        "note": "House Rent",
+        "date": "2026-12-01"
+      },
+      {
+        "type": "expense",
+        "amount": 300,
+        "category": "Grocery",
+        "method": "UPI",
+        "date": "2026-12-07",
+        "note": "Vegetables",
+        "id": "mxh201e8yyo1f"
+      },
+      {
+        "type": "income",
+        "amount": 5500,
+        "category": "Salary",
+        "method": "UPI",
+        "date": "2026-12-01",
+        "note": "Shyam Rent",
+        "id": "mxh21ac5w96ak"
+      },
+      {
+        "id": "mxhhot4rpdoyj",
+        "type": "expense",
+        "amount": 30,
+        "category": "Travel",
+        "method": "Card",
+        "date": "2026-12-10",
+        "note": "ICICI credit card - siruseri to home",
+        "receiptId": "mxhhot4rujteg"
+      },
+      {
+        "type": "expense",
+        "amount": 40,
+        "category": "Travel",
+        "method": "Card",
+        "date": "2026-12-10",
+        "note": "ICICI credit card - siruseri to home",
+        "id": "mxhhq1lszweqf"
+      },
+      {
+        "id": "mxhj4j40om2vt",
+        "type": "expense",
+        "amount": 20,
+        "category": "Travel",
+        "method": "Card",
+        "date": "2026-12-10",
+        "note": "ICICI credit Card siruseri to home",
+        "receiptId": "mxhj4j406m147"
+      },
+      {
+        "type": "expense",
+        "amount": 100,
+        "category": "Travel",
+        "method": "UPI",
+        "date": "2026-12-12",
+        "note": "ICICI credit card - Railway ticket",
+        "id": "mxk0g8lshmsk8"
+      },
+      {
+        "type": "income",
+        "amount": 380,
+        "category": "Other",
+        "method": "Card",
+        "date": "2026-12-12",
+        "note": "Mobile recharge",
+        "id": "mxk0qr75is8rg"
+      },
+      {
+        "type": "expense",
+        "amount": 380,
+        "category": "Miscellaneous",
+        "method": "Card",
+        "date": "2026-12-12",
+        "note": "Amazon credit card - mobile recharge",
+        "id": "mxk0rtznvjd4f"
+      },
+      {
+        "type": "expense",
+        "amount": 35,
+        "category": "Travel",
+        "method": "Card",
+        "date": "2026-12-12",
+        "note": "ICICI credit card - train ticket",
+        "id": "mxka0tr9nf1yz"
+      },
+      {
+        "id": "mxkpv3kn0tsns",
+        "type": "expense",
+        "amount": 755,
+        "category": "Fuel",
+        "method": "Card",
+        "date": "2026-12-12",
+        "note": "ICICI credit card - CNG fuel",
+        "receiptId": "mxkpv3knfg0ei"
+      },
+      {
+        "id": "mxo22x92hrulv",
+        "type": "expense",
+        "amount": 350,
+        "category": "Food",
+        "method": "Card",
+        "date": "2026-12-15",
+        "note": "Vegetables",
+        "receiptId": "mxo22x92r5hsq"
+      },
+      {
+        "type": "expense",
+        "amount": 80,
+        "category": "Food",
+        "method": "UPI",
+        "date": "2026-12-15",
+        "note": "Flower",
+        "id": "mxo24o4o8rtrb"
+      },
+      {
+        "type": "expense",
+        "amount": 30,
+        "category": "Food",
+        "method": "UPI",
+        "date": "2026-12-15",
+        "note": "Water can",
+        "id": "mxo250una48oq"
+      },
+      {
+        "type": "expense",
+        "amount": 426,
+        "category": "Grocery",
+        "method": "Card",
+        "date": "2026-12-15",
+        "note": "SBI credit Card - food",
+        "id": "mxoo5wrm6327g"
+      },
+      {
+        "type": "expense",
+        "amount": 68,
+        "category": "Grocery",
+        "method": "Card",
+        "date": "2026-12-15",
+        "note": "SBI credit Card - food",
+        "id": "mxoo6bd9ivxb7"
+      },
+      {
+        "type": "expense",
+        "amount": 45,
+        "category": "Food",
+        "method": "UPI",
+        "date": "2026-12-16",
+        "note": "Water can",
+        "id": "mxppo13w3hjtf"
+      },
+      {
+        "type": "expense",
+        "amount": 200,
+        "category": "Fuel",
+        "method": "UPI",
+        "date": "2026-12-15",
+        "note": "Petrol SBI credit card",
+        "id": "mxppoyh8z5cc4"
+      },
+      {
+        "type": "expense",
+        "amount": 500,
+        "category": "Travel",
+        "method": "UPI",
+        "date": "2026-12-15",
+        "note": "Sabarimala car",
+        "id": "mxrubiv11x5gd"
+      },
+      {
+        "type": "expense",
+        "amount": 55,
+        "category": "Grocery",
+        "method": "SBI Credit Card",
+        "date": "2026-12-16",
+        "note": "Vaththi",
+        "id": "mxruhlye87x8s"
+      }
+    ],
+    "rec": [
+      {
+        "id": "mxh1wq2q849fm",
+        "type": "expense",
+        "amount": 8500,
+        "category": "Rent",
+        "method": "Cash",
+        "day": 1,
+        "start": "2026-12",
+        "note": "House Rent",
+        "active": true
+      }
+    ],
+    "budget": 40000,
+    "currency": "INR",
+    "tasks": [],
+    "taskLists": [
+      "To-Do",
+      "Grocery",
+      "Financial"
+    ],
+    "groups": [
+      {
+        "id": "mxk0htlgfyhaw",
+        "name": "House' budget",
+        "members": [
+          "Ravi",
+          "shyam"
+        ],
+        "items": []
+      }
+    ],
+    "merchantMap": {
+      "icicicreditcard": {
+        "category": "Travel",
+        "method": "Card"
+      },
+      "icicicreditcardsiruserit": {
+        "category": "Travel",
+        "method": "Card"
+      },
+      "cngfuel": {
+        "category": "Fuel",
+        "method": "Card"
+      },
+      "vegetables": {
+        "category": "Food",
+        "method": "Card"
+      }
+    }
+  }
+}
