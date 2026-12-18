@@ -56,3 +56,10 @@ In Android Studio choose Build, Build APK(s).
 - The bar on Home and the AI chat now do four things: answer questions about your own spending ("how much did I spend on food this month?"), calculate (EMI, SIP, FD, GST, discount, savings goal, split a bill, 50/30/20, plain sums such as "5 lakh * 2"), open the Add form from "add coffee 120", and give advice.
 - Tap the mic to speak. Turn on the speaker icon in the chat header to hear answers read aloud.
 - Everything above runs on the phone. The optional AI server (ADVISOR.md) is still used for open-ended advice when it is set up.
+
+## Split upgrade (v9)
+- Unequal splits: equally, exact amounts, percent or shares. Rounding never loses a paisa.
+- Edit any expense, pick a category and date. Deleting is soft: tap Undo, or open Deleted at the bottom of History to restore.
+- Lock a group to freeze expenses (you can still settle up). Every change is kept in an Activity log with who made it.
+- Settle up: fewest payments, part payments, one-tap UPI pay links (add each person's UPI ID), Mark paid, share summary, and CSV export of expenses or the summary.
+- All of this is also stored in the shared Drive copy, so friends see the same lock, history and UPI IDs.
