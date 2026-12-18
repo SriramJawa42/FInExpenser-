@@ -4,6 +4,7 @@ import { addAudit, getSession, getUsers, saveSession, saveUsers } from "./store"
 import { dropData } from "../dataStore";
 import { can as canRole } from "./permissions";
 import { uid } from "../utils";
+import { bioAnyEnrolled, bioDisable, bioEnable, bioEnabledFor, bioLastUser, bioRemember, bioVerify } from "./biometric";
 
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
@@ -98,9 +99,58 @@ export function AuthProvider({ children }) {
     commit(usersRef.current.map((x) => (x.id === u.id ? { ...x, failed: 0, lockedUntil: 0, lastLogin: new Date().toISOString() } : x)));
     saveSession({ uid: u.id, at: Date.now() });
     setSessionId(u.id);
+    bioRemember(u.id);
     addAudit({ userId: u.id, username: u.username, action: "login", detail: "Signed in", ok: true });
     return { ok: true };
   };
+
+  // Fingerprint sign-in for the account enrolled on this device (the password still works as a fallback).
+  const loginBiometric = async () => {
+    setNotice("");
+    const id = bioLastUser();
+    const u = id && usersRef.current.find((x) => x.id === id);
+    if (!u || !u.active) return { ok: false, error: "Sign in with your password once, then turn on fingerprint in Settings." };
+    if (u.lockedUntil > Date.now()) return { ok: false, error: `Too many attempts. Try again in ${Math.ceil((u.lockedUntil - Date.now()) / 60000)} min.` };
+    const v = await bioVerify(u.id, "Sign in to SpendSense");
+    if (!v.ok) return v;
+    commit(usersRef.current.map((x) => (x.id === u.id ? { ...x, failed: 0, lockedUntil: 0, lastLogin: new Date().toISOString() } : x)));
+    saveSession({ uid: u.id, at: Date.now() });
+    setSessionId(u.id);
+    addAudit({ userId: u.id, username: u.username, action: "login", detail: "Signed in with fingerprint", ok: true });
+    return { ok: true };
+  };
+  // Continue with Google: the Google email decides which local account opens. A first-time Google email gets a new account.
+  const loginGoogle = async (g) => {
+    setNotice("");
+    let u = usersRef.current.find((x) => x.googleEmail === g.email);
+    if (u && !u.active) return { ok: false, error: "This account is disabled. Contact an administrator." };
+    if (!u) {
+      let base = g.email.split("@")[0].toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 16);
+      if (base.length < 3) base = (base + "user").slice(0, 16);
+      let uname = base, n = 1;
+      while (usersRef.current.some((x) => x.username === uname)) uname = base + ++n;
+      const rnd = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(36)).join("") + "Aa1!";
+      u = { ...(await makeUser({ username: uname, name: g.name, email: g.email, role: "user", password: rnd })), googleEmail: g.email };
+      commit([...usersRef.current, u]);
+      addAudit({ userId: u.id, username: u.username, action: "register", detail: "Created with Google sign-in", ok: true });
+    }
+    commit(usersRef.current.map((x) => (x.id === u.id ? { ...x, failed: 0, lockedUntil: 0, lastLogin: new Date().toISOString() } : x)));
+    saveSession({ uid: u.id, at: Date.now() });
+    setSessionId(u.id);
+    bioRemember(u.id);
+    addAudit({ userId: u.id, username: u.username, action: "login", detail: "Signed in with Google", ok: true });
+    return { ok: true };
+  };
+  const linkGoogle = (g) => {
+    const other = usersRef.current.find((x) => x.googleEmail === g.email && x.id !== userRef.current.id);
+    if (other) return { ok: false, error: "That Google account is already linked to another user." };
+    commit(usersRef.current.map((x) => (x.id === userRef.current.id ? { ...x, googleEmail: g.email } : x)));
+    log("security.google_link", `Google sign-in linked: ${g.email}`);
+    return { ok: true };
+  };
+  const unlinkGoogle = () => { commit(usersRef.current.map((x) => (x.id === userRef.current.id ? { ...x, googleEmail: "" } : x))); log("security.google_unlink", "Google sign-in removed"); };
+  const enableFingerprint = async () => { const r = await bioEnable(userRef.current); if (r.ok) log("security.fingerprint_on", "Fingerprint sign-in enabled"); return r; };
+  const disableFingerprint = () => { bioDisable(userRef.current.id); log("security.fingerprint_off", "Fingerprint sign-in removed"); };
 
   const validateNew = async ({ username, name, password }) => {
     const uname = username.trim().toLowerCase();
@@ -192,7 +242,7 @@ export function AuthProvider({ children }) {
 
   const value = {
     ready, user, users, notice, clearNotice: () => setNotice(""),
-    login, register, logout, log, createUser, updateUser, resetPassword, deleteUser, updateProfile, changePassword,
+    login, loginGoogle, linkGoogle, unlinkGoogle, loginBiometric, enableFingerprint, disableFingerprint, bioEnabled: (id) => bioEnabledFor(id), bioAny: bioAnyEnrolled, register, logout, log, createUser, updateUser, resetPassword, deleteUser, updateProfile, changePassword,
     can: (perm) => canRole(user?.role, perm),
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

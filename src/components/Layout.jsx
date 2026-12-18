@@ -9,6 +9,8 @@ import AddModal from "./AddModal";
 import Modal from "./Modal";
 import { LockScreen, clearPin, lockEnabled } from "./AppLock";
 import AdvisorLauncher from "../advisor/AdvisorLauncher";
+import { useGmailAutoBackup } from "../gmail/GmailPanel";
+import { useGroupSync } from "../sync/useGroupSync";
 
 export const TOOLS = [
   ["scan", "Scan Receipts", "Read amount, date & category from an image", ScanLine, "text-rose-400"],
@@ -21,6 +23,7 @@ export const TOOLS = [
   ["hub", "Financial Hub", "All tools, guides & financial resources", Compass, "text-purple-400"],
 ];
 const MORE = [
+  ["split", "Split Bills & Groups", "Shared expenses, who spent what", Users, "text-indigo-400"],
   ["budgets", "Budgets", "Category limits and savings goal", PiggyBank, "text-amber-400"],
   ["accounts", "Accounts", "Balances and transfers", Wallet, "text-sky-400"],
   ["scheduled", "Scheduled", "Repeating transactions", CalendarClock, "text-indigo-400"],
@@ -39,6 +42,8 @@ export default function Layout({ page, children }) {
   const hiddenAt = useRef(0), dataRef = useRef(data);
   dataRef.current = data;
 
+  useGmailAutoBackup(user.id);
+  useGroupSync(data, update);
   useEffect(() => { update((d) => applyRecurring(d)); }, [update]);
   useEffect(() => {
     const onVis = () => {
@@ -50,7 +55,7 @@ export default function Layout({ page, children }) {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, [user.id]);
 
-  const nav = [["dashboard", "Dashboard", LayoutGrid], ["records", "Records", ReceiptText], ["insights", "Insights", BarChart3], ["budgets", "Budgets", PiggyBank], ["accounts", "Accounts", Wallet], ["scheduled", "Scheduled", CalendarClock], ["scan", "Scan", ScanLine]];
+  const nav = [["dashboard", "Dashboard", LayoutGrid], ["records", "Records", ReceiptText], ["split", "Split", Users], ["insights", "Insights", BarChart3], ["budgets", "Budgets", PiggyBank], ["accounts", "Accounts", Wallet], ["scheduled", "Scheduled", CalendarClock], ["scan", "Scan", ScanLine]];
   const inMore = !["dashboard", "records", "insights"].includes(page);
   const tab = (key, label, Icon) => (
     <a key={key} href={`#${key}`} aria-current={page === key ? "page" : undefined} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${page === key ? "text-accent" : "text-dim"}`}><Icon size={21} />{label}</a>
@@ -106,7 +111,7 @@ export default function Layout({ page, children }) {
           <div className="eyebrow mb-1 px-2">Money</div>
           {MORE.map(row)}
           <div className="eyebrow mb-1 mt-3 px-2">Tools</div>
-          {TOOLS.filter((t) => t[0] !== "scan").map(row)}
+          {TOOLS.filter((t) => t[0] !== "scan" && t[0] !== "split").map(row)}
         </Modal>
       )}
       {locked && <LockScreen onUnlock={() => setLocked(false)} onForgot={() => { clearPin(); setLocked(false); logout(); }} />}

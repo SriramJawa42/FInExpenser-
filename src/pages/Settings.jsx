@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Activity, Bell, ChevronRight, Database, Download, Eye, Globe, Lock, Moon, Palette, Settings as Cog, Sparkles, Tag, Trash2, Upload, Users as UsersIcon, GitMerge, Pencil, Plus, Wallet, CalendarClock, PiggyBank, FileText, HelpCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Activity, Bell, ChevronRight, Database, Download, Eye, Globe, Lock, Moon, Palette, Settings as Cog, Sparkles, Tag, Trash2, Upload, Users as UsersIcon, GitMerge, Pencil, Plus, Wallet, CalendarClock, PiggyBank, FileText, HelpCircle, Fingerprint, LogIn, Mail } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { useData } from "../useData";
 import { KIND_LABEL, useOptions } from "../options";
@@ -11,6 +11,9 @@ import { ACCENTS, useTheme } from "../theme";
 import { Switch } from "../components/ui";
 import { clearPin, lockEnabled, setPin } from "../components/AppLock";
 import { LANGS, getScanLang, setScanLang } from "../scan/langs";
+import { GmailPanel } from "../gmail/GmailPanel";
+import { bioAvailable } from "../auth/biometric";
+import { configured, googleIdentity } from "../gmail/google";
 import Profile from "./Profile";
 import Users from "./Users";
 import Audit from "./Audit";
@@ -38,7 +41,7 @@ function Row({ icon: Icon, title, sub, right, onClick, href }) {
 
 /* ---------- General ---------- */
 function General({ openTab }) {
-  const { user, logout, log, updateProfile } = useAuth();
+  const { user, logout, log, updateProfile, enableFingerprint, disableFingerprint, bioEnabled, linkGoogle, unlinkGoogle } = useAuth();
   const { data, update } = useData();
   const { theme, setTheme, accent, setAccent } = useTheme();
   const [name, setName] = useState(user.name);
@@ -47,6 +50,21 @@ function General({ openTab }) {
   const [pinForm, setPinForm] = useState(null);
   const [lang, setLang] = useState(getScanLang());
   const [confirmRestore, setConfirmRestore] = useState(false);
+  const [gmailOpen, setGmailOpen] = useState(false);
+  const [fpOn, setFpOn] = useState(() => bioEnabled(user.id));
+  const [fpOk, setFpOk] = useState(true);
+  useEffect(() => { bioAvailable().then(setFpOk); }, []);
+  const toggleFp = async (on) => {
+    if (!on) { disableFingerprint(); setFpOn(false); return say("Fingerprint sign-in is off."); }
+    const r = await enableFingerprint();
+    if (r.ok) { setFpOn(true); say("Fingerprint sign-in is on. Use it on the sign-in screen and to unlock the app."); } else if (r.error !== "cancelled") say(r.error, false);
+  };
+  const googleOk = isNative() && configured();
+  const toggleGoogle = async () => {
+    if (user.googleEmail) { unlinkGoogle(); return say("Google sign-in removed. Your password still works."); }
+    try { const r = linkGoogle(await googleIdentity()); if (r.ok) say("Google linked. Use Continue with Google on the sign-in screen."); else say(r.error, false); }
+    catch (e) { say(e?.message || "Google sign-in failed.", false); }
+  };
   const [accOpen, setAccOpen] = useState(!!user.mustChange);
   const fileRef = useRef();
   const say = (text, ok = true) => setMsg({ ok, text });
@@ -133,7 +151,13 @@ function General({ openTab }) {
             <div className="flex items-end gap-2"><button className="btn">Set PIN</button><button type="button" className="ghost" onClick={() => setPinForm(null)}>Cancel</button></div>
           </form>
         )}
+        {googleOk && <Row icon={LogIn} title="Google sign-in" sub={user.googleEmail ? `Linked: ${user.googleEmail}` : "Sign in with your Google account"} right={<button className="ghost" onClick={toggleGoogle}>{user.googleEmail ? "Remove" : "Link"}</button>} />}
+        <Row icon={Fingerprint} title="Fingerprint sign-in" sub={fpOk ? "Sign in and unlock with your fingerprint" : "No fingerprint set up on this device"} right={<Switch checked={fpOn} onChange={toggleFp} label="Fingerprint sign-in" />} />
         <Row icon={Eye} title="Hide amounts" sub="Show •••• instead of money values everywhere" right={<Switch checked={!!data.privacy} onChange={(v) => update((d) => ({ ...d, privacy: v }))} label="Hide amounts" />} />
+      </Section>
+
+      <Section title="Integrations">
+        <Row icon={Mail} title="Gmail & Drive" sub={isNative() ? "Import bank emails and back up to Google Drive" : "Available in the Android app"} onClick={isNative() ? () => setGmailOpen(true) : () => say("Gmail & Drive sync works in the Android app.", false)} />
       </Section>
 
       <Section title="Notifications">
@@ -157,6 +181,7 @@ function General({ openTab }) {
           <div className="mt-3">{hasDemo ? <button className="ghost" onClick={removeDemo}><Trash2 size={14} /> Remove sample data</button> : <button className="btn inline-flex items-center gap-1.5" onClick={loadDemo}><Sparkles size={14} /> Load sample data</button>}</div></div>
       </Section>
 
+      {gmailOpen && <GmailPanel uid={user.id} onClose={() => setGmailOpen(false)} />}
       {msg && <p role="status" className={`mb-4 text-sm ${msg.ok ? "text-ok" : "text-danger"}`}>{msg.text}</p>}
 
       <details className="mb-5 rounded-2xl border border-line bg-panel p-4" open={accOpen} onToggle={(e) => setAccOpen(e.target.open)}>

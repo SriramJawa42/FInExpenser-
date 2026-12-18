@@ -52,6 +52,7 @@ export function itemsFor(g, m) {
 
 // Which group member is the signed-in person? "You", or the first name of their display name.
 export function me(g, user) {
+  if (g.me && g.members.includes(g.me)) return g.me; // the member this phone picked
   const first = String(user?.name || "").split(" ")[0].toLowerCase();
   return g.members.find((m) => m.toLowerCase() === "you") || g.members.find((m) => m.toLowerCase() === first) || null;
 }

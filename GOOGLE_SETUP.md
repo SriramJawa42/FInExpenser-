@@ -17,10 +17,18 @@ The app signs in with Google directly. You need your own "OAuth client ID" so Go
    { "clientId": "1234567890-abcdefg.apps.googleusercontent.com" }
    ```
 6. Push to GitHub (`publish-to-github.bat`), run **Build Android APK**, install the new APK.
-7. In the app, sign in, then tap the round mail button (bottom left) and choose **Connect Google**.
+7. In the app, sign in, then open **Settings > Integrations > Gmail & Drive** and choose **Connect Google**.
 
 ## Good to know
 - While the Google project is in "Testing" mode, Google signs you out every 7 days. Tap Connect again. Making it permanent needs Google's app verification, because reading Gmail is a restricted permission.
 - Gmail access is read-only. Drive backups go to a hidden app folder that only SpendSense can open.
 - Keep `android-debug.keystore` in the repository. If it changes, the SHA-1 changes and Google sign-in stops working.
 - Imported emails are drafts you confirm first. Bank alerts are preselected; other receipts are unticked because the amount may be wrong.
+
+## Sign in with Google and share Split with friends (no extra setup)
+It uses the same client ID and Google project as above.
+- **Continue with Google** on the sign-in screen opens your Google account and signs you into the matching SpendSense account. The first time, it creates one. To use Google with an account you already have, sign in normally and go to Settings > Security > Google sign-in > Link.
+- **Share a Split group:** Split > open a group > enter your friend's Google email > Share. The app saves the group as a small file in your Google Drive ("SpendSense split - group name") and shares it with that email. Your friend opens Split > **Find groups shared with me** > tap the group, then picks their name under **I am**. Changes appear on both phones within about 15 seconds.
+- Add every friend's Gmail under **Audience / Test users** in the consent screen while the project is in Testing mode, otherwise Google blocks them.
+- Sharing asks for full Google Drive access, because Google only lets an app open a shared file with that permission. The app only touches files named "SpendSense split - ...". Google shows an "unverified app" warning in Testing mode: choose Advanced, then continue.
+- If two people save at the very same moment, the app re-reads the newest copy first, so edits are merged and not lost. Deleting an entry at the same instant as someone else edits it can bring it back; delete it again.

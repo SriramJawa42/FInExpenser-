@@ -47,3 +47,6 @@ In Android Studio choose Build, Build APK(s).
 ## Split (v7.2)
 - Split shows the total group spend, each member's spend with a percentage bar, and a member filter (tap a name) that shows that person's total, share of the group and their own entries.
 - The dashboard has a Split card (total shared spend, your balance per group) and Split is in the main navigation.
+
+## Google sign-in and shared Split (v7.4)
+- "Continue with Google" on the sign-in screen, and live shared Split groups through Google Drive. Setup notes are at the end of GOOGLE_SETUP.md. Firebase is not used.

@@ -15,10 +15,10 @@ const save = (t) => { try { t ? localStorage.setItem(KEY, JSON.stringify(t)) : l
 export const session = () => load();
 export const isConnected = () => !!load()?.refresh;
 
-const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const rand = (n) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+export const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+export const rand = (n) => b64url(crypto.getRandomValues(new Uint8Array(n)));
 
-async function tokenCall(params) {
+export async function tokenCall(params) {
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ client_id: clientId(), ...params }),
@@ -28,30 +28,44 @@ async function tokenCall(params) {
   return j;
 }
 
-export async function signIn() {
-  if (!isNative()) throw new Error("Gmail sync works in the Android app only.");
+// Opens Google's consent screen in the browser and returns the token response. Used by every Google feature.
+export async function authorize(scopes, { offline = true, prompt = "consent" } = {}) {
+  if (!isNative()) throw new Error("Google sign-in works in the Android app only.");
   if (!configured()) throw new Error("Google client ID is not set. See GOOGLE_SETUP.md.");
   const [{ Browser }, { App }] = await Promise.all([import("@capacitor/browser"), import("@capacitor/app")]);
   const verifier = rand(48), state = rand(16);
   const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
-  const url = "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({
-    client_id: clientId(), redirect_uri: REDIRECT(), response_type: "code", scope: SCOPES.join(" "),
-    code_challenge: challenge, code_challenge_method: "S256", state, access_type: "offline", prompt: "consent",
-  });
+  const q = { client_id: clientId(), redirect_uri: REDIRECT(), response_type: "code", scope: scopes.join(" "), code_challenge: challenge, code_challenge_method: "S256", state, prompt };
+  if (offline) q.access_type = "offline";
+  const url = "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams(q);
   const code = await new Promise(async (resolve, reject) => {
     let handle, timer;
     const done = (fn, v) => { clearTimeout(timer); handle?.remove(); Browser.close().catch(() => {}); fn(v); };
     handle = await App.addListener("appUrlOpen", ({ url: u }) => {
       if (!u.startsWith(SCHEME())) return;
-      const q = new URL(u).searchParams;
-      if (q.get("error")) return done(reject, new Error(q.get("error") === "access_denied" ? "Permission was not granted." : q.get("error")));
-      if (q.get("state") !== state) return done(reject, new Error("Sign-in check failed. Try again."));
-      done(resolve, q.get("code"));
+      const qs = new URL(u).searchParams;
+      if (qs.get("error")) return done(reject, new Error(qs.get("error") === "access_denied" ? "Permission was not granted." : qs.get("error")));
+      if (qs.get("state") !== state) return done(reject, new Error("Sign-in check failed. Try again."));
+      done(resolve, qs.get("code"));
     });
     timer = setTimeout(() => done(reject, new Error("Sign-in timed out.")), 5 * 60 * 1000);
     Browser.open({ url }).catch((e) => done(reject, e));
   });
-  const t = await tokenCall({ code, code_verifier: verifier, grant_type: "authorization_code", redirect_uri: REDIRECT() });
+  return tokenCall({ code, code_verifier: verifier, grant_type: "authorization_code", redirect_uri: REDIRECT() });
+}
+
+// Who is this? Name and email only, nothing is stored. Used for "Continue with Google" on the sign-in screen.
+export async function googleIdentity() {
+  const t = await authorize(["openid", "email", "profile"], { offline: false, prompt: "select_account" });
+  const r = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: `Bearer ${t.access_token}` } });
+  const p = await r.json().catch(() => ({}));
+  if (!r.ok || !p.email) throw new Error("Could not read your Google account.");
+  if (p.email_verified === false) throw new Error("That Google email is not verified.");
+  return { email: String(p.email).toLowerCase(), name: p.name || p.given_name || String(p.email).split("@")[0] };
+}
+
+export async function signIn() {
+  const t = await authorize(SCOPES);
   if (!t.refresh_token) throw new Error("Google did not return a refresh token. Remove SpendSense at myaccount.google.com/permissions and try again.");
   save({ access: t.access_token, exp: Date.now() + t.expires_in * 1000, refresh: t.refresh_token, email: "" });
   try { const p = await (await call("https://gmail.googleapis.com/gmail/v1/users/me/profile")).json(); save({ ...load(), email: p.emailAddress || "" }); } catch { /* optional */ }

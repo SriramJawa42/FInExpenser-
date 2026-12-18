@@ -6,6 +6,7 @@ import { useOptions } from "../options";
 import { useToast } from "../components/Toast";
 import AddModal from "../components/AddModal";
 import QuickAdd from "../components/QuickAdd";
+import SplitCard from "../components/SplitCard";
 import TxList from "../components/TxList";
 import Modal from "../components/Modal";
 import { TOOLS } from "../components/Layout";
@@ -143,6 +144,8 @@ export default function Dashboard() {
           </section>
         </div>
       </div>
+
+      <SplitCard />
 
       <section className="card mt-4">
         <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">Spending by category</h3><span className="text-xs text-dim">Tap a category to add an expense</span></div>

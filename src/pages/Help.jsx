@@ -20,7 +20,7 @@ const FAQ = [
   ["Can I change the currency or language?", "Currency: Settings, Region. For scanning, choose the receipt's language on the Scan page. The app screens are in English."],
   ["How can I lock the app so others cannot see my expenses?", "Settings, Security: turn on App lock to set a PIN, and Hide amounts to mask all money values."],
   ["Does the app read my SMS or notifications?", "No. SpendSense never reads your messages or notifications. To add a bank or UPI payment, copy the message into Scan, Paste text, or use Quick add."],
-  ["What can I say for voice entry?", "Short phrases such as \"Coffee 120\", \"Lunch 250 UPI\" or \"Salary 50000\". Voice works in Chrome. On the Android app, use the microphone on your keyboard."],
+  ["What can I say for voice entry?", "Short phrases such as \"Coffee 120\", \"Lunch 250 UPI\" or \"Salary 50000\". Voice works in Chrome and in the Android app (allow the microphone when asked)."],
   ["Who can add or remove categories?", "Admins manage the shared category and payment method lists (Settings, Categories, or directly in the Add form)."],
 ];
 
