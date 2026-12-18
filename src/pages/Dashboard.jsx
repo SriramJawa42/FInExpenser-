@@ -96,12 +96,18 @@ export default function Dashboard() {
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-dim">{parseISO(t0).toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" })}</p>
-          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">{greet}, {user.name.split(" ")[0]}</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">{greet}, <span className="brand-text">{user.name.split(" ")[0]}</span></h2>
         </div>
-        <a href="#accounts" className="rounded-2xl border border-line bg-panel px-4 py-2 text-right"><div className="eyebrow">All accounts</div><div className={`text-lg font-extrabold ${total < 0 ? "text-danger" : ""}`}>{fmt(total)}</div></a>
+        <a href="#accounts" className="rounded-3xl border border-line bg-panel px-4 py-2 text-right shadow-lg"><div className="eyebrow">All accounts</div><div className={`text-lg font-extrabold ${total < 0 ? "text-danger" : ""}`}>{fmt(total)}</div></a>
       </div>
 
       <QuickAdd onParsed={(p) => setModal({ prefill: p })} />
+
+      <div className="no-print mb-4 grid grid-cols-5 gap-2" role="group" aria-label="Quick actions">
+        {[["Ask AI", Sparkles, () => window.dispatchEvent(new CustomEvent("advisor:open")), "from-violet-500 to-indigo-500"], ...actions.slice(0, 4).map((x, i) => [...x, ["from-rose-500 to-orange-400", "from-sky-500 to-cyan-400", "from-amber-500 to-yellow-400", "from-emerald-500 to-teal-400"][i]])].map(([label, Icon, fn, grad]) => (
+          <button key={label} onClick={fn} className="tile"><span className={`grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br ${grad} text-white shadow-lg`}><Icon size={18} /></span><span className="leading-tight">{label}</span></button>
+        ))}
+      </div>
 
       {data.tx.length === 0 && (
         <section className="card border-accent/40 bg-gradient-to-br from-accent/10 to-transparent">
@@ -159,10 +165,6 @@ export default function Dashboard() {
       </section>
 
       <div className="mt-4"><AdvisorIdeas /></div>
-
-      <div className="no-print my-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Quick actions">
-        {actions.map(([label, Icon, fn]) => <button key={label} onClick={fn} className="ghost shrink-0 !rounded-full !px-4 !py-2 font-semibold"><Icon size={15} className="text-accent" /> {label}</button>)}
-      </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <section className="card !mb-0">

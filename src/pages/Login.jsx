@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Fingerprint } from "lucide-react";
 import { bioAvailable } from "../auth/biometric";
 import { useAuth } from "../auth/AuthContext";
+import Logo from "../components/Logo";
 import { configured, googleIdentity } from "../gmail/google";
 import { isNative } from "../native";
 
@@ -43,8 +44,14 @@ export default function Login() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
-      <h1 className="mb-1 bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent">SpendSense</h1>
-      <p className="mb-5 text-dim">{mode === "login" ? "Sign in to your account." : "Create a user account."}</p>
+      <div className="mb-6 text-center">
+        <Logo size={84} className="mx-auto mb-4 drop-shadow-[0_16px_30px_rgba(99,84,240,.55)]" />
+        <h1 className="text-3xl font-extrabold tracking-tight">Spend<span className="brand-text">Sense</span></h1>
+        <p className="mt-1 text-dim">{mode === "login" ? "Your money, made simple. Ask it, speak to it." : "Create your account in a minute."}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-1.5 text-[11px] font-semibold text-dim">
+          {["Smart AI assistant", "Voice entry", "Split bills", "Private on your phone"].map((t) => <span key={t} className="rounded-full border border-line bg-panel/60 px-2.5 py-1">{t}</span>)}
+        </div>
+      </div>
       {notice && <p role="status" className="mb-3 rounded-xl bg-warn/10 p-3 text-sm text-warn">{notice}</p>}
       <form onSubmit={submit} className="card grid gap-3">
         <label className="lbl">Username<input autoComplete="username" required value={f.username} onChange={set("username")} /></label>

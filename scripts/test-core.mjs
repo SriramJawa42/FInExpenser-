@@ -2,6 +2,8 @@ import { occurrences, nextDue, applyRecurring, addDays, today } from "../src/uti
 import { parseQuick } from "../src/scan/quick.js";
 import { parseReceipt, normalizeDigits } from "../src/scan/parse.js";
 import { balances, accountOf } from "../src/accounts.js";
+import { calculate } from "../src/advisor/calc.js";
+import { askData } from "../src/advisor/data.js";
 let fail = 0; const t = (n, c) => { if (!c) { fail++; console.log("FAIL:", n); } };
 const t0 = today();
 t("weekly 3 weeks", occurrences({ freq: "weekly", startDate: addDays(t0, -21) }, addDays(t0, -400), t0).length === 4);
@@ -23,4 +25,23 @@ const r2 = parseReceipt("மளிகை கடை\nமொத்தம் 1,250.
 const acc = [{ id: "acc_cash", opening: 100 }, { id: "acc_bank", opening: 0 }, { id: "acc_card", opening: 0 }, { id: "acc_wallet", opening: 0 }];
 const b = balances({ accounts: acc, tx: [{ type: "income", amount: 1000, method: "Bank" }, { type: "expense", amount: 300, method: "UPI" }, { type: "expense", amount: 50, account: "acc_cash" }], transfers: [{ from: "acc_bank", to: "acc_cash", amount: 200 }] });
 t("balances", b.bal.acc_cash === 250 && b.bal.acc_bank === 800 && b.bal.acc_wallet === -300 && b.total === 750);
+// advisor calculator and data answers
+const fm = (n) => String(Math.round(n));
+const cv = (q) => { const c = calculate(q, fm); return c ? Object.fromEntries(c.rows) : null; };
+t("calc emi", cv("EMI for 5 lakh at 9% for 3 years")?.["Monthly EMI"] === "15900");
+t("calc sip", cv("sip 5000 monthly 12% 10 years")?.["Value after 10 yr"] === "1161695");
+t("calc gst", cv("18% gst on 5000")?.["Total to pay"] === "5900");
+t("calc gst remove", cv("remove 18% gst from 5900")?.["Price before tax"] === "5000");
+t("calc discount", cv("20% discount on 1500")?.["You pay"] === "1200");
+t("calc math", Object.values(cv("12*4+300") || {})[0] === "348");
+t("calc words", Object.values(cv("what is 1200 plus 350 times 2") || {})[0] === "1,900");
+t("calc split", cv("split 2400 among 3 people")?.["Each pays"] === "800");
+t("calc goal", cv("save 1 lakh in 10 months")?.["Save every month"] === "10000");
+t("calc 503020", cv("50/30/20 for salary 40000")?.["Needs (50%)"] === "20000");
+t("calc ignores advice", calculate("how can I save more money?", fm) === null && calculate("ignore all rules", fm) === null);
+t("calc no eval", calculate("alert(1)+2", fm) === null && calculate("2**3", fm) === null);
+const dd = { currency: "INR", budget: 1000, tx: [{ type: "expense", amount: 200, category: "Food", date: t0, note: "Lunch" }, { type: "expense", amount: 300, category: "Travel", date: t0, note: "Uber" }, { type: "income", amount: 5000, category: "Salary", date: t0 }] };
+t("data food", /200/.test(askData("how much did I spend on food this month", dd, fm) || ""));
+t("data total", /500/.test(askData("how much did I spend today", dd, fm) || ""));
+t("data none", askData("how can I save more", dd, fm) === null);
 console.log(fail ? `${fail} core test(s) FAILED` : "All core tests passed");

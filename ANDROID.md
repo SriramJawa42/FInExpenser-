@@ -50,3 +50,9 @@ In Android Studio choose Build, Build APK(s).
 
 ## Google sign-in and shared Split (v7.4)
 - "Continue with Google" on the sign-in screen, and live shared Split groups through Google Drive. Setup notes are at the end of GOOGLE_SETUP.md. Firebase is not used.
+
+## New look and smarter AI (v8)
+- New logo and app icons (rising bars with an AI sparkle), a refreshed colour theme, floating bottom bar and quick-action tiles on Home. After pulling, run `npm install` (adds the text-to-speech plugin) and rebuild the APK so the new icon is generated.
+- The bar on Home and the AI chat now do four things: answer questions about your own spending ("how much did I spend on food this month?"), calculate (EMI, SIP, FD, GST, discount, savings goal, split a bill, 50/30/20, plain sums such as "5 lakh * 2"), open the Add form from "add coffee 120", and give advice.
+- Tap the mic to speak. Turn on the speaker icon in the chat header to hear answers read aloud.
+- Everything above runs on the phone. The optional AI server (ADVISOR.md) is still used for open-ended advice when it is set up.

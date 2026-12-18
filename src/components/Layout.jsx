@@ -11,6 +11,7 @@ import { LockScreen, clearPin, lockEnabled } from "./AppLock";
 import AdvisorLauncher from "../advisor/AdvisorLauncher";
 import { useGmailAutoBackup } from "../gmail/GmailPanel";
 import { useGroupSync } from "../sync/useGroupSync";
+import Logo from "./Logo";
 
 export const TOOLS = [
   ["scan", "Scan Receipts", "Read amount, date & category from an image", ScanLine, "text-rose-400"],
@@ -42,6 +43,11 @@ export default function Layout({ page, children }) {
   const hiddenAt = useRef(0), dataRef = useRef(data);
   dataRef.current = data;
 
+  useEffect(() => {
+    const onAdd = (e) => setAdding(e.detail ? { prefill: e.detail } : true);
+    window.addEventListener("app:add", onAdd);
+    return () => window.removeEventListener("app:add", onAdd);
+  }, []);
   useGmailAutoBackup(user.id);
   useGroupSync(data, update);
   useEffect(() => { update((d) => applyRecurring(d)); }, [update]);
@@ -58,7 +64,7 @@ export default function Layout({ page, children }) {
   const nav = [["dashboard", "Dashboard", LayoutGrid], ["records", "Records", ReceiptText], ["split", "Split", Users], ["insights", "Insights", BarChart3], ["budgets", "Budgets", PiggyBank], ["accounts", "Accounts", Wallet], ["scheduled", "Scheduled", CalendarClock], ["scan", "Scan", ScanLine]];
   const inMore = !["dashboard", "records", "insights"].includes(page);
   const tab = (key, label, Icon) => (
-    <a key={key} href={`#${key}`} aria-current={page === key ? "page" : undefined} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${page === key ? "text-accent" : "text-dim"}`}><Icon size={21} />{label}</a>
+    <a key={key} href={`#${key}`} aria-current={page === key ? "page" : undefined} className={`flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold ${page === key ? "text-accent" : "text-dim"}`}><span className={`grid h-7 w-12 place-items-center rounded-full transition ${page === key ? "bg-accent/15" : ""}`}><Icon size={20} /></span>{label}</a>
   );
   const row = ([key, title, sub, Icon, color]) => (
     <a key={key} href={`#${key}`} onClick={() => setMore(false)} className="flex items-center gap-3 rounded-xl p-2.5 transition hover:bg-panel2">
@@ -73,8 +79,8 @@ export default function Layout({ page, children }) {
       <header className="no-print sticky top-0 z-40 border-b border-line/70 bg-app/80 backdrop-blur-xl" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
           <a href="#dashboard" className="flex shrink-0 items-center gap-2.5" aria-label="SpendSense home">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-app shadow-lg shadow-teal-500/20"><TrendingUp size={19} strokeWidth={2.6} /></span>
-            <span className="text-lg font-extrabold tracking-tight">Spend<span className="text-accent">Sense</span></span>
+            <Logo size={36} className="drop-shadow-[0_6px_14px_rgba(99,84,240,.45)]" />
+            <span className="text-lg font-extrabold tracking-tight">Spend<span className="bg-gradient-to-r from-violet-400 to-teal-300 bg-clip-text text-transparent">Sense</span></span>
           </a>
           <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-full border border-line bg-panel/70 p-1 lg:flex">
             {nav.map(([key, label, Icon]) => (
@@ -94,18 +100,18 @@ export default function Layout({ page, children }) {
 
       <main id="main" className="mx-auto max-w-6xl px-4 pb-32 pt-6 md:pb-16"><div key={page} className="page-enter">{children}</div></main>
 
-      <nav aria-label="Mobile" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel/95 backdrop-blur-xl lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <nav aria-label="Mobile" className="no-print fixed inset-x-3 z-40 rounded-3xl border border-line bg-panel/90 shadow-2xl shadow-black/40 backdrop-blur-xl lg:hidden" style={{ bottom: "calc(env(safe-area-inset-bottom) + 10px)" }}>
         <div className="mx-auto grid max-w-md grid-cols-5 items-center">
           {tab("dashboard", "Home", LayoutGrid)}
           {tab("records", "Records", ReceiptText)}
-          <button onClick={() => setAdding(true)} aria-label="Add transaction" className="mx-auto -mt-6 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 text-app shadow-xl shadow-teal-500/30 ring-4 ring-app"><Plus size={28} strokeWidth={2.8} /></button>
+          <button onClick={() => setAdding(true)} aria-label="Add transaction" className="mx-auto -mt-6 grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-violet-500 via-indigo-500 to-teal-400 text-white shadow-xl shadow-indigo-500/40 ring-4 ring-app"><Plus size={28} strokeWidth={2.8} /></button>
           {tab("insights", "Insights", BarChart3)}
-          <button className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${inMore ? "text-accent" : "text-dim"}`} onClick={() => setMore(true)}><Menu size={21} />More</button>
+          <button className={`flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold ${inMore ? "text-accent" : "text-dim"}`} onClick={() => setMore(true)}><span className={`grid h-7 w-12 place-items-center rounded-full transition ${inMore ? "bg-accent/15" : ""}`}><Menu size={20} /></span>More</button>
         </div>
       </nav>
 
       <AdvisorLauncher page={page} />
-      {adding && <AddModal onClose={() => setAdding(false)} />}
+      {adding && <AddModal {...(adding.prefill ? { prefill: adding.prefill } : {})} onClose={() => setAdding(false)} />}
       {more && (
         <Modal title="More" onClose={() => setMore(false)}>
           <div className="eyebrow mb-1 px-2">Money</div>
