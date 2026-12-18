@@ -1,4 +1,11 @@
-# Use FinExpenser on a phone
+# Fastest ways to run SpendSense on your phone
+
+1. Private, on your own Wi-Fi (no accounts): double-click `start-on-phone.bat`, then open the https address it shows.
+2. Online, from anywhere: double-click `deploy-to-vercel.bat`. It uploads this folder straight from your PC, so GitHub is not involved.
+   Use this instead of uploading files to GitHub by hand, which flattens the folders and breaks the build.
+If you do use GitHub, the repository must show the folders `src`, `public` and `scripts` next to `package.json`.
+
+# Use SpendSense on a phone
 
 ## Why HTTPS matters
 Sign-in hashes passwords with the browser's crypto API, which only works on HTTPS (or localhost).

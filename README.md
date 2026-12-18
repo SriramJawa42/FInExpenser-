@@ -1,4 +1,4 @@
-# FinExpenser
+# SpendSense
 
 Expense tracker with login, roles, insights, calculators and admin-managed dropdown options.
 React 18, Vite 5, Tailwind CSS 3, lucide-react, tesseract.js (in-browser OCR). No backend: everything is stored in the browser (localStorage).
@@ -11,12 +11,34 @@ React 18, Vite 5, Tailwind CSS 3, lucide-react, tesseract.js (in-browser OCR). N
 First run: sign in as `admin` / `Admin@123`. You must change the password immediately.
 On Windows PowerShell, if scripts are blocked: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
 
+## Finance Advisor
+AI and on-device finance ideas with layered guardrails (finance improvement only, everything else blocked). See ADVISOR.md for setup and the guardrail design. Tests: `npm test`.
+
+## Android app (APK)
+See ANDROID.md: build an APK in the cloud with GitHub Actions (`publish-to-github.bat`, then Actions, Build Android APK), or with PWABuilder / Android Studio.
+
 ## Phone
 See PHONE.md: HTTPS dev server for your phone (`npm run dev:phone`), deploying online, and installing as an app (PWA with offline support).
 
 ## Frozen modules (v4)
 The logic of every v3 module is frozen. `frozen-modules.json` holds a checksum for each of 25 files; run `npm run verify-frozen` to confirm none changed.
 v4 changed only the shell and styling: `src/index.css`, `src/components/Layout.jsx`, `src/components/Modal.jsx`, `src/App.jsx` (route and error boundary), plus the new Scan module.
+
+## v7: SpendSense
+Renamed from FinExpenser (internal storage keys are unchanged, so existing data and accounts keep working).
+- New pages: **Records** (ledger by day, swipe to delete), **Budgets** (per-category limits, savings goal), **Accounts** (balances, transfers), **Scheduled** (daily, weekly, monthly, yearly), **Help** (guide and FAQ).
+- Dashboard: all-accounts balance, quick add by typing or voice ("Coffee 120"), category tiles, budget watch, upcoming schedules.
+- Insights: expense-flow chart with weekday totals, account filter.
+- Advisor: four instant insight buttons (daily average, month-end prediction, overspending level, saving target).
+- Scan: 25 languages, AI reading (optional, server-side), paste a bank or UPI message, digits in other scripts understood.
+- Settings: appearance and accent colours, app lock (PIN), hide amounts, daily reminder (Android), auto backup and restore.
+
+## v5 changes
+- Dashboard redesigned: budget gauge, pace and safe-to-spend per day, 7-day chart, top categories, welcome card for new users, undo after delete.
+- Scan: bundled offline engine, two-pass reading (automatic enhanced black-and-white retry), rotate and re-scan, other-amount suggestions, detected line items, duplicate warning, merchant memory, Save all, undo.
+- Add transaction: frequent-category chips, Today/Yesterday, note suggestions, "Add another"; mobile bar has a centre + button.
+- Sliders on calculators, month-on-month change in Insights, quick reminder dates in To-Do, Share summary in Split, show/hide password.
+- The frozen baseline was reset for v5: `npm run verify-frozen` checks the files that did not change.
 
 ## Scan module (src/pages/Scan.jsx, src/scan/)
 Upload, drag and drop, paste (Ctrl+V) or take a photo of a receipt or payment screenshot. Text is read in the browser with Tesseract.js and parsed into amount, date, merchant, category and payment method (category and method are only picked from the admin-managed lists). Review and edit, then save as a transaction.

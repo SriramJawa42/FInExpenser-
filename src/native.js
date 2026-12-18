@@ -19,3 +19,18 @@ export async function saveFile(name, blob) {
   const r = await Filesystem.writeFile({ path: name, data: await toBase64(blob), directory: Directory.Cache });
   await Share.share({ title: name, url: r.uri, dialogTitle: "Save or share" });
 }
+
+// Daily reminder (Android app only): a repeating local notification at the chosen time.
+export async function setDailyReminder(on, time) {
+  if (!isNative()) return { ok: false, error: "native_only" };
+  try {
+    const { LocalNotifications } = await import("@capacitor/local-notifications");
+    await LocalNotifications.cancel({ notifications: [{ id: 1001 }] }).catch(() => {});
+    if (!on) return { ok: true };
+    const perm = await LocalNotifications.requestPermissions();
+    if (perm.display !== "granted") return { ok: false, error: "denied" };
+    const [hour, minute] = String(time || "20:00").split(":").map(Number);
+    await LocalNotifications.schedule({ notifications: [{ id: 1001, title: "SpendSense", body: "Add today's expenses to stay on track.", schedule: { on: { hour, minute }, allowWhileIdle: true } }] });
+    return { ok: true };
+  } catch { return { ok: false, error: "failed" }; }
+}

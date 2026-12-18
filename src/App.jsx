@@ -1,17 +1,23 @@
 import { Component, useEffect, useState } from "react";
+import "./theme";
 import { useAuth } from "./auth/AuthContext";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import Records from "./pages/Records";
 import Insights from "./pages/Insights";
+import Budgets from "./pages/Budgets";
+import Accounts from "./pages/Accounts";
+import Scheduled from "./pages/Scheduled";
 import Settings from "./pages/Settings";
+import Scan from "./pages/Scan";
 import Tasks from "./pages/Tasks";
 import Split from "./pages/Split";
 import Hub from "./pages/Hub";
-import Scan from "./pages/Scan";
+import Help from "./pages/Help";
 import { Loan, Savings, Sip, TaxGst } from "./pages/Calculators";
 
-const PAGES = { dashboard: Dashboard, insights: Insights, scan: Scan, settings: Settings, tasks: Tasks, split: Split, tax: TaxGst, sip: Sip, loan: Loan, savings: Savings, hub: Hub };
+const PAGES = { dashboard: Dashboard, records: Records, insights: Insights, budgets: Budgets, accounts: Accounts, scheduled: Scheduled, scan: Scan, settings: Settings, tasks: Tasks, split: Split, tax: TaxGst, sip: Sip, loan: Loan, savings: Savings, hub: Hub, help: Help };
 
 class Boundary extends Component {
   state = { err: null };

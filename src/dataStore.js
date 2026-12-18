@@ -4,6 +4,13 @@ import { KEYS } from "./auth/store";
 const DEFAULT = () => ({
   tx: [], rec: [], budget: 20000, currency: "INR",
   tasks: [], taskLists: ["To-Do", "Grocery", "Financial"], groups: [],
+  accounts: [
+    { id: "acc_cash", name: "Cash", type: "cash", opening: 0 },
+    { id: "acc_bank", name: "Bank", type: "bank", opening: 0 },
+    { id: "acc_card", name: "Card", type: "card", opening: 0 },
+    { id: "acc_wallet", name: "UPI / Wallet", type: "wallet", opening: 0 },
+  ],
+  transfers: [], catBudgets: {}, savingsTarget: 0, privacy: false, autoBackup: false, reminder: { on: false, time: "20:00" }, merchantMap: {},
 });
 const cache = new Map();
 const listeners = new Set();

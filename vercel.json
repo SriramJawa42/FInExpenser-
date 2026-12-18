@@ -2,5 +2,13 @@
   "framework": "vite",
   "installCommand": "npm install",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "functions": {
+    "api/advisor.js": {
+      "maxDuration": 30
+    },
+    "api/scan.js": {
+      "maxDuration": 60
+    }
+  }
 }

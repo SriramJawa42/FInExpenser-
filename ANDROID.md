@@ -1,0 +1,39 @@
+# Get SpendSense as an Android app (APK)
+
+An APK has to be built with the Android toolkit, which is not available on your PC by default.
+Use one of these. Option 1 builds it for you in the cloud, free, with no Android tools to install.
+
+## Option 1: GitHub builds the APK for you (recommended)
+1. Double-click `publish-to-github.bat`. It clones your repository, copies this project in (folders intact), commits and pushes.
+   Sign in to GitHub in the window that opens. Afterwards GitHub must show the folders `src`, `public`, `scripts`, `.github`.
+2. On GitHub open your repository, then the **Actions** tab, then **Build Android APK**, then **Run workflow**.
+   (It also runs by itself on every push to `main`.) The first build takes about 8 to 10 minutes.
+3. Open the finished run and download the artifact **SpendSense-apk** at the bottom. Unzip it to get `app-debug.apk`.
+4. Send `app-debug.apk` to your phone (USB, Google Drive, email or WhatsApp) and open it.
+   Android asks you to allow "Install unknown apps" for the app you opened it from. Allow it once.
+   Google Play Protect may warn about an unknown developer. This is expected for a personal build: choose Install anyway.
+
+## Option 2: no GitHub, from your live website
+1. Deploy to Vercel (`deploy-to-vercel.bat`) so you have an `https://....vercel.app` address.
+2. Open https://www.pwabuilder.com, enter that address, choose **Package for stores**, then **Android**, then download.
+   The zip contains a signed APK for installing directly. It opens your website inside an app shell, so it needs internet.
+
+## Option 3: Android Studio on your PC
+Install Node 22 and Android Studio, then in this folder:
+```
+npm install
+npm run build
+npx cap add android
+npm run android:prepare
+npx cap sync android
+npm run android:open
+```
+In Android Studio choose Build, Build APK(s).
+
+## What is different inside the APK
+- Scanning works offline in English (engine bundled). Other languages download a language pack once. AI reading needs your server address (Advisor settings).
+- Daily reminders work (Android notification permission is requested).
+- Exports (CSV, backups, receipt images) open the Android share sheet so you can save them to Files, Drive or WhatsApp.
+- The PDF button is hidden (Android's web view cannot print). Use CSV instead.
+- Data lives only on that phone. Use Settings, General, Backup JSON to move it.
+- This is a debug-signed APK for your own use. It is not suitable for the Play Store.

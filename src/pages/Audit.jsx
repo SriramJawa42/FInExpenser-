@@ -15,7 +15,7 @@ export default function Audit() {
     .filter((e) => !q || `${e.action} ${e.detail}`.toLowerCase().includes(q.toLowerCase())), [entries, who, q, all, user.id]);
 
   const exportCsv = () => {
-    downloadFile(`finexpenser-activity-${today()}.csv`, [line("Time", "User", "Action", "Detail", "Result"), ...rows.map((e) => line(e.at, e.username, e.action, e.detail, e.ok ? "OK" : "Failed"))].join("\n"));
+    downloadFile(`spendsense-activity-${today()}.csv`, [line("Time", "User", "Action", "Detail", "Result"), ...rows.map((e) => line(e.at, e.username, e.action, e.detail, e.ok ? "OK" : "Failed"))].join("\n"));
     log("report.download", `Activity log CSV (${rows.length} rows)`);
     setEntries(getAudit());
   };
