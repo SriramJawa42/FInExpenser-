@@ -37,3 +37,13 @@ In Android Studio choose Build, Build APK(s).
 - The PDF button is hidden (Android's web view cannot print). Use CSV instead.
 - Data lives only on that phone. Use Settings, General, Backup JSON to move it.
 - This is a debug-signed APK for your own use. It is not suitable for the Play Store.
+
+## Voice and fingerprint (v7.1)
+- Voice entry in the app uses the phone's speech recogniser and asks for microphone permission the first time. The RECORD_AUDIO permission is added by `npm run android:prepare`.
+- Fingerprint sign-in: sign in with your password once, then Settings > Security > Fingerprint sign-in. The sign-in screen and the app lock then offer your fingerprint. The password and PIN always still work.
+- Gmail & Drive now lives in Settings > Integrations (the floating mail button is gone).
+- After pulling these changes run `npm install` so the two new plugins are added, then rebuild the APK.
+
+## Split (v7.2)
+- Split shows the total group spend, each member's spend with a percentage bar, and a member filter (tap a name) that shows that person's total, share of the group and their own entries.
+- The dashboard has a Split card (total shared spend, your balance per group) and Split is in the main navigation.
