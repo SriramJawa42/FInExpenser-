@@ -58,15 +58,12 @@ async function call(url, opts = {}, retry = true) {
   return r;
 }
 
-const clean = (d) => ({
-  v: 2, name: String(d.name || ""), members: Array.isArray(d.members) ? d.members : [], items: Array.isArray(d.items) ? d.items : [],
-  locked: !!d.locked, log: Array.isArray(d.log) ? d.log.slice(-200) : [], upi: d.upi && typeof d.upi === "object" && !Array.isArray(d.upi) ? d.upi : {},
-});
+const clean = (d) => ({ v: 1, name: String(d.name || ""), members: Array.isArray(d.members) ? d.members : [], items: Array.isArray(d.items) ? d.items : [] });
 
 export async function createGroupFile(g) {
   const b = "ssb" + Math.random().toString(36).slice(2);
   const base = Date.now() - g.items.length;
-  const doc = clean({ ...g, items: g.items.map((it, i) => ({ ...it, ts: it.ts || base + i })) });
+  const doc = clean({ name: g.name, members: g.members, items: g.items.map((it, i) => ({ ...it, ts: it.ts || base + i })) });
   const meta = { name: `${PREFIX}${g.name}`, mimeType: "application/json" };
   const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(doc)}\r\n--${b}--`;
   const r = await call(`${UPLOAD}?uploadType=multipart&fields=id`, { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${b}` }, body });
@@ -98,3 +95,6 @@ export async function changeGroup(id, fn) {
   await writeGroup(id, next);
   return next;
 }
+export const opAddItem = (item) => (d) => ({ ...d, items: d.items.some((i) => i.id === item.id) ? d.items : [...d.items, { ...item, ts: item.ts || Date.now() }] });
+export const opRemoveItem = (id) => (d) => ({ ...d, items: d.items.filter((i) => i.id !== id) });
+export const opAddMember = (name) => (d) => ({ ...d, members: d.members.includes(name) ? d.members : [...d.members, name] });

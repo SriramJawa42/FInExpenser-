@@ -10,9 +10,8 @@ export function useGroupSync(data, update) {
     const seen = new Map(); let dead = false, busy = false;
     const apply = (id, doc) => upd.current((d) => {
       const cur = d.groups.find((g) => g.shared === id);
-      const next = { name: doc.name || cur?.name, members: doc.members, items: doc.items, locked: !!doc.locked, log: doc.log || [], upi: doc.upi || {} };
-      if (!cur || Object.keys(next).every((k) => JSON.stringify(cur[k] ?? (k === "locked" ? false : undefined)) === JSON.stringify(next[k]))) return d;
-      return { ...d, groups: d.groups.map((g) => (g.shared === id ? { ...g, ...next } : g)) };
+      if (!cur || (cur.name === doc.name && JSON.stringify(cur.members) === JSON.stringify(doc.members) && JSON.stringify(cur.items) === JSON.stringify(doc.items))) return d;
+      return { ...d, groups: d.groups.map((g) => (g.shared === id ? { ...g, name: doc.name || g.name, members: doc.members, items: doc.items } : g)) };
     });
     const tick = async () => {
       if (busy || dead || document.hidden) return;

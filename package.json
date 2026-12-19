@@ -19,7 +19,9 @@
     "test:guardrail": "node scripts/test-guardrail.mjs",
     "test:core": "esbuild scripts/test-core.mjs --bundle --platform=node --format=esm --external:lucide-react --outfile=.tmp-core.mjs && node .tmp-core.mjs",
     "test:server": "node scripts/test-server.mjs",
-    "test": "npm run test:guardrail && npm run test:server && npm run test:core"
+    "test:ledger": "node scripts/test-ledger.mjs && node scripts/test-ledger-transport.mjs",
+    "test:sql": "node scripts/test-sql.mjs",
+    "test": "npm run test:guardrail && npm run test:server && npm run test:core && npm run test:ledger"
   },
   "dependencies": {
     "@aparajita/capacitor-biometric-auth": "^8.0.2",

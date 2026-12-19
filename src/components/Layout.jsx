@@ -17,6 +17,7 @@ export const TOOLS = [
   ["scan", "Scan Receipts", "Read amount, date & category from an image", ScanLine, "text-rose-400"],
   ["tasks", "To-Do & Reminders", "Custom lists, grocery & financial tasks", ListTodo, "text-teal-400"],
   ["split", "Split Bills & Groups", "Shared expenses & settlement manager", Users, "text-indigo-400"],
+  ["ledger", "Group Ledger", "Live shared expenses, trends & export", Users, "text-teal-400"],
   ["tax", "Income Tax & GST", "AY 2026-27 slabs & GST calculator", FileText, "text-emerald-400"],
   ["sip", "SIP & Mutual Funds", "Systematic investment & compounding growth", TrendingUp, "text-sky-400"],
   ["loan", "Loan & EMI", "Home, car & personal loan amortization", Landmark, "text-amber-400"],
@@ -25,6 +26,7 @@ export const TOOLS = [
 ];
 const MORE = [
   ["split", "Split Bills & Groups", "Shared expenses, who spent what", Users, "text-indigo-400"],
+  ["ledger", "Group Ledger", "Live sync, trends, CSV and PDF", Users, "text-teal-400"],
   ["budgets", "Budgets", "Category limits and savings goal", PiggyBank, "text-amber-400"],
   ["accounts", "Accounts", "Balances and transfers", Wallet, "text-sky-400"],
   ["scheduled", "Scheduled", "Repeating transactions", CalendarClock, "text-indigo-400"],
