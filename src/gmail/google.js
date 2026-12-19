@@ -1,4 +1,4 @@
-// Google sign-in (OAuth with PKCE, no secret) plus Gmail (read-only) and Drive (private app folder) calls.
+// Google sign-in (OAuth with PKCE, no secret) plus Gmail (read-only) calls.
 // Works only inside the Android app. The client ID lives in google.config.json (see GOOGLE_SETUP.md).
 import cfg from "../../google.config.json";
 import { isNative } from "../native";
@@ -7,7 +7,7 @@ export const clientId = () => String(cfg.clientId || "").trim();
 export const configured = () => /\.apps\.googleusercontent\.com$/.test(clientId());
 const SCHEME = () => `com.googleusercontent.apps.${clientId().replace(".apps.googleusercontent.com", "")}`;
 const REDIRECT = () => `${SCHEME()}:/oauth2redirect`;
-const SCOPES = ["https://www.googleapis.com/auth/gmail.readonly", "https://www.googleapis.com/auth/drive.appdata"];
+const SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"];
 const KEY = "spendsense:google";
 
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } };
@@ -91,7 +91,7 @@ async function accessToken(force) {
 async function call(url, opts = {}, retry = true) {
   const r = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: `Bearer ${await accessToken(!retry)}` } });
   if (r.status === 401 && retry) return call(url, opts, false);
-  if (!r.ok) throw new Error(r.status === 403 ? "Google refused access. Check that the Gmail and Drive APIs are enabled (GOOGLE_SETUP.md)." : `Google error ${r.status}`);
+  if (!r.ok) throw new Error(r.status === 403 ? "Google refused access. Check that the Gmail API is enabled (GOOGLE_SETUP.md)." : `Google error ${r.status}`);
   return r;
 }
 
@@ -128,27 +128,3 @@ export async function searchEmails(days = 30, max = 60) {
   return out;
 }
 
-// ---------- Drive (hidden app folder: only SpendSense can see it) ----------
-const FILES = "https://www.googleapis.com/drive/v3/files";
-const UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
-const fileName = (uid) => `spendsense-backup-${uid}.json`;
-
-async function findBackup(uid) {
-  const q = encodeURIComponent(`name='${fileName(uid)}'`);
-  const j = await (await call(`${FILES}?spaces=appDataFolder&q=${q}&fields=files(id,modifiedTime)`)).json();
-  return j.files?.[0] || null;
-}
-
-export async function uploadBackup(uid, json) {
-  const f = await findBackup(uid);
-  if (f) { await call(`${UPLOAD}/${f.id}?uploadType=media`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: json }); return; }
-  const b = "ssbound" + rand(8);
-  const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: fileName(uid), parents: ["appDataFolder"] })}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${b}--`;
-  await call(`${UPLOAD}?uploadType=multipart`, { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${b}` }, body });
-}
-
-export async function downloadBackup(uid) {
-  const f = await findBackup(uid);
-  if (!f) return null;
-  return { at: f.modifiedTime, text: await (await call(`${FILES}/${f.id}?alt=media`)).text() };
-}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BarChart3, CalendarClock, Compass, Eye, EyeOff, FileText, HelpCircle, Landmark, LayoutGrid, ListTodo, Menu, Moon, PiggyBank, Plus, ReceiptText, ScanLine, Settings, Sun, TrendingUp, Users, Wallet } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { useData } from "../useData";
+import { useGroupSync } from "../sync/useGroupSync";
 import { applyRecurring } from "../utils";
 import { runAutoBackup } from "../backup";
 import { useTheme } from "../theme";
@@ -9,8 +10,6 @@ import AddModal from "./AddModal";
 import Modal from "./Modal";
 import { LockScreen, clearPin, lockEnabled } from "./AppLock";
 import AdvisorLauncher from "../advisor/AdvisorLauncher";
-import { useGmailAutoBackup } from "../gmail/GmailPanel";
-import { useGroupSync } from "../sync/useGroupSync";
 import Logo from "./Logo";
 
 export const TOOLS = [
@@ -36,6 +35,7 @@ const MORE = [
 export default function Layout({ page, children }) {
   const { user, logout } = useAuth();
   const { data, update } = useData();
+  useGroupSync(user.id, data, update, page);
   const { theme, setTheme } = useTheme();
   const [more, setMore] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -48,8 +48,6 @@ export default function Layout({ page, children }) {
     window.addEventListener("app:add", onAdd);
     return () => window.removeEventListener("app:add", onAdd);
   }, []);
-  useGmailAutoBackup(user.id);
-  useGroupSync(data, update);
   useEffect(() => { update((d) => applyRecurring(d)); }, [update]);
   useEffect(() => {
     const onVis = () => {

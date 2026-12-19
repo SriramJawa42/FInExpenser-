@@ -4,17 +4,18 @@ import { MODE_LABEL } from "../splitMath";
 const when = (t) => (t ? new Date(t).toLocaleString("en-US", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
 
 // Entries (newest first), with edit, delete and restore. Deleted entries stay recoverable until the group is removed.
-export default function History({ g, rows, deleted, sel, fmt, locked, onEdit, onDelete, onRestore }) {
+export default function History({ me, g, rows, deleted, sel, fmt, locked, onEdit, onDelete, onRestore }) {
   return (
     <section className="card">
       <h4 className="mb-2 font-semibold">History{sel ? ` · ${sel.name}` : ""}</h4>
       {rows.length === 0 && <p className="text-sm text-dim">{sel ? `No entries for ${sel.name} yet.` : "No expenses yet."}</p>}
       {[...rows].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.ts || 0) - (a.ts || 0)).map((i) => (
-        <div key={i.id} className="flex items-center justify-between gap-2 border-b border-line py-2 text-sm last:border-0">
-          <span className="min-w-0">
-            <span className="block truncate font-semibold">{i.kind === "settle" ? `${i.from} paid ${i.to}` : i.desc}</span>
+        <div key={i.id} className={`my-3 flex w-fit max-w-full flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 text-sm ${(i.from || i.paidBy) === me ? "ml-auto rounded-tr-sm bg-accent/15" : "rounded-tl-sm bg-panel2"}`}>
+          <span className="min-w-0 max-w-full">
+            <span className="block text-xs font-bold text-accent">{i.from || i.paidBy}</span>
+            <span className="block break-words font-semibold">{i.kind === "settle" ? `${i.from} paid ${i.to}` : i.desc}</span>
             <span className="block text-xs text-dim">
-              {i.kind === "settle" ? "Settlement" : `${i.cat || "Other"} · paid by ${i.paidBy} · ${i.mode && i.mode !== "equal" ? MODE_LABEL[i.mode] : `split ${i.split.length}`}`} · {i.date}
+              {i.kind === "settle" ? "Settlement" : `${i.cat || "Other"} · ${i.mode && i.mode !== "equal" ? MODE_LABEL[i.mode] : `split ${i.split.length}`}`} · {i.date}
               {i.ver > 1 && i.by ? ` · edited by ${i.by}` : ""}
             </span>
           </span>

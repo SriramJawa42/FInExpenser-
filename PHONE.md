@@ -41,9 +41,9 @@ Netlify and Cloudflare Pages work the same way.
 - iPhone (Safari): Share, Add to Home Screen.
 After the first visit over HTTPS the app also opens offline. Scanning receipts still needs internet the first time, to download the reading engine.
 
-## Important: data does not sync between devices
+## Important: personal data stays on each device
 Everything is stored in the browser on each device. The phone starts with its own empty data and its own
 default admin account (`admin` / `Admin@123`). Users created on the PC do not exist on the phone.
 To move transactions: PC Settings, General, Backup JSON; then on the phone Settings, General, Import File.
 (That carries transactions, recurring rules, tasks, groups, budget and currency. It does not carry user accounts or receipt images; use Scan, Backup with images for those.)
-Real syncing across devices needs a server, which is the next step if you want it.
+Shared Split groups can sync using the server described in SHARED_GROUPS.md.

@@ -157,7 +157,7 @@ function General({ openTab }) {
       </Section>
 
       <Section title="Integrations">
-        <Row icon={Mail} title="Gmail & Drive" sub={isNative() ? "Import bank emails and back up to Google Drive" : "Available in the Android app"} onClick={isNative() ? () => setGmailOpen(true) : () => say("Gmail & Drive sync works in the Android app.", false)} />
+        <Row icon={Mail} title="Gmail import" sub={isNative() ? "Import bank and receipt emails" : "Available in the Android app"} onClick={isNative() ? () => setGmailOpen(true) : () => say("Gmail import sync works in the Android app.", false)} />
       </Section>
 
       <Section title="Notifications">

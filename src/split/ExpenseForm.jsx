@@ -12,6 +12,7 @@ export default function ExpenseForm({ g, fmt, initial, onSubmit, onCancel }) {
     date: initial?.date || today(), cat: initial?.cat || "Food", mode: initial?.mode || "equal", split: initial?.split || g.members,
     alloc: Object.fromEntries(Object.entries(initial?.alloc || {}).map(([k, v]) => [k, String(v)])), touched: !!initial?.alloc,
   }));
+  const [newId] = useState(uid);
   const [err, setErr] = useState("");
   const amount = num(f.amount);
   const set = (p) => setF((x) => ({ ...x, ...p }));
@@ -36,7 +37,7 @@ export default function ExpenseForm({ g, fmt, initial, onSubmit, onCancel }) {
     ev.preventDefault();
     if (!f.desc.trim()) return setErr("Say what the expense was for.");
     if (!check.ok) return setErr(check.error);
-    const item = { id: initial?.id || uid(), kind: "expense", desc: f.desc.trim(), amount: r2(amount), paidBy: f.paidBy, split: f.split, mode: f.mode, date: f.date || today(), cat: f.cat };
+    const item = { id: initial?.id || newId, kind: "expense", desc: f.desc.trim(), amount: r2(amount), paidBy: f.paidBy, split: f.split, mode: f.mode, date: f.date || today(), cat: f.cat };
     if (f.mode !== "equal") item.alloc = numeric;
     setErr(""); onSubmit(item);
   };

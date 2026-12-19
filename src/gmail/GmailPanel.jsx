@@ -1,30 +1,10 @@
-// "Gmail & Drive" panel. Opened from Settings > Integrations.
-import { useEffect, useState } from "react";
+// "Gmail" panel. Opened from Settings > Integrations.
+import { useState } from "react";
 import { Mail, X } from "lucide-react";
 import { getData, updateData } from "../dataStore";
-import { isNative } from "../native";
 import { uid as newId } from "../utils";
-import { configured, isConnected, searchEmails, session, signIn, signOut, uploadBackup, downloadBackup } from "./google";
+import { configured, isConnected, searchEmails, session, signIn, signOut } from "./google";
 import { emailToTx } from "./emailParse";
-
-const LS = { auto: "spendsense:gmail:auto", last: "spendsense:gmail:lastBackup" };
-const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
-const backupJson = (id) => JSON.stringify({ app: "finexpenser", version: 7, exportedAt: new Date().toISOString(), data: getData(id) });
-
-function mergeBackup(id, text) {
-  const j = JSON.parse(text), src = j.data || j;
-  if (!Array.isArray(src.tx)) throw new Error("shape");
-  let added = 0;
-  updateData(id, (d) => {
-    const have = new Set(d.tx.map((x) => x.id));
-    const tx = src.tx.filter((x) => x && x.id && !have.has(x.id) && ["income", "expense"].includes(x.type) && x.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(x.date || ""));
-    added = tx.length;
-    const merge = (a, b) => { const ids = new Set(a.map((x) => x.id)); return [...a, ...(Array.isArray(b) ? b.filter((x) => x && x.id && !ids.has(x.id)) : [])]; };
-    return { ...d, tx: [...d.tx, ...tx], rec: merge(d.rec, src.rec), tasks: merge(d.tasks, src.tasks), groups: merge(d.groups, src.groups), accounts: merge(d.accounts, src.accounts), transfers: merge(d.transfers, src.transfers) };
-  });
-  return added;
-}
 
 export function GmailPanel({ uid, onClose }) {
   const [connected, setConnected] = useState(isConnected());
@@ -32,7 +12,6 @@ export function GmailPanel({ uid, onClose }) {
   const [msg, setMsg] = useState({ text: "", bad: false });
   const [found, setFound] = useState(null);
   const [pick, setPick] = useState({});
-  const [auto, setAuto] = useState(lsGet(LS.auto) === "1");
   const say = (text, bad = false) => setMsg({ text, bad });
   const run = async (label, fn) => { setBusy(label); say(""); try { await fn(); } catch (e) { say(e.message || "Something went wrong.", true); setConnected(isConnected()); } setBusy(""); };
 
@@ -55,28 +34,20 @@ export function GmailPanel({ uid, onClose }) {
     setFound(null); say(`${chosen.length} transactions added. Review them under Records.`);
   };
 
-  const backup = () => run("backup", async () => { await uploadBackup(uid, backupJson(uid)); lsSet(LS.last, String(Date.now())); say("Backed up to your Google Drive (private app folder)."); });
-  const restore = () => run("restore", async () => {
-    const r = await downloadBackup(uid);
-    if (!r) return say("No Drive backup found yet.", true);
-    const n = mergeBackup(uid, r.text);
-    say(`Restored from ${new Date(r.at).toLocaleString()}: ${n} new transactions added.`);
-  });
-  const toggleAuto = (on) => { setAuto(on); lsSet(LS.auto, on ? "1" : "0"); };
 
   const email = session()?.email;
   return (
     <div className="fixed inset-0 z-50 flex items-end bg-black/50" onClick={onClose}>
-      <div className="max-h-[88vh] w-full overflow-y-auto rounded-t-2xl border border-line bg-panel p-4 pb-8" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Gmail and Drive sync">
+      <div className="max-h-[88vh] w-full overflow-y-auto rounded-t-2xl border border-line bg-panel p-4 pb-8" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Gmail import">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold">Gmail &amp; Drive</h2>
+          <h2 className="text-lg font-bold">Gmail import</h2>
           <button className="ghost" onClick={onClose} aria-label="Close"><X size={16} /></button>
         </div>
         {!configured() ? (
           <p className="text-sm text-dim">Google is not set up yet. Add your client ID to <b>google.config.json</b> and rebuild the app. Steps are in GOOGLE_SETUP.md.</p>
         ) : !connected ? (
           <>
-            <p className="mb-3 text-sm text-dim">Connect your Google account to import bank and receipt emails as expenses and to back up your data to Google Drive. SpendSense only reads email, never sends or deletes.</p>
+            <p className="mb-3 text-sm text-dim">Connect your Google account to import bank and receipt emails as expenses. SpendSense only reads email, never sends or deletes.</p>
             <button className="btn" disabled={!!busy} onClick={connect}>{busy === "connect" ? "Waiting for Google…" : "Connect Google"}</button>
           </>
         ) : (
@@ -102,13 +73,6 @@ export function GmailPanel({ uid, onClose }) {
                 <button className="btn mt-3" onClick={importPicked} disabled={!Object.values(pick).some(Boolean)}>Import selected</button>
               </div>
             )}
-            <h3 className="mb-1 mt-6 font-semibold">Backup to Google Drive</h3>
-            <p className="mb-2 text-xs text-dim">Stored in a hidden app folder that only SpendSense can open. Last backup: {lsGet(LS.last) ? new Date(Number(lsGet(LS.last))).toLocaleString() : "never"}.</p>
-            <div className="flex flex-wrap gap-2">
-              <button className="btn" disabled={!!busy} onClick={backup}>{busy === "backup" ? "Backing up…" : "Back up now"}</button>
-              <button className="ghost" disabled={!!busy} onClick={restore}>{busy === "restore" ? "Restoring…" : "Restore from Drive"}</button>
-            </div>
-            <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={auto} onChange={(e) => toggleAuto(e.target.checked)} /> Back up automatically once a day</label>
           </>
         )}
         {msg.text && <p role="status" className={`mt-4 text-sm ${msg.bad ? "text-danger" : "text-ok"}`}>{msg.text}</p>}
@@ -117,11 +81,3 @@ export function GmailPanel({ uid, onClose }) {
   );
 }
 
-// Daily automatic backup (only when switched on and connected). Called once from Layout.
-export function useGmailAutoBackup(uid) {
-  useEffect(() => {
-    if (!isNative() || !uid || lsGet(LS.auto) !== "1" || !isConnected()) return;
-    if (Date.now() - Number(lsGet(LS.last) || 0) < 20 * 3600 * 1000) return;
-    uploadBackup(uid, backupJson(uid)).then(() => lsSet(LS.last, String(Date.now()))).catch(() => {});
-  }, [uid]);
-}

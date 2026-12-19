@@ -15,7 +15,7 @@ const GUIDE = [
 const FAQ = [
   ["Can I use it without internet?", "Yes. Everything works offline. Scanning in English works offline too. Other scan languages, AI reading and the AI advisor need internet."],
   ["Is my financial data safe? Where is it stored?", "Your records are stored only on this device, in the app's private storage. Nothing is uploaded unless you use AI reading or the AI advisor, and the advisor only receives totals if you allow it."],
-  ["How do I back up my expenses?", "Settings, Backup & Restore, Export backup. Save the file somewhere safe such as Google Drive. Auto backup also keeps a daily copy on the device."],
+  ["How do I back up my expenses?", "Settings, Backup & Restore, Export backup. Save the file somewhere safe. Auto backup also keeps a daily copy on the device."],
   ["How do I restore my data on a new phone?", "Install the app, sign in, then Settings, Backup & Restore, Import file and choose your backup."],
   ["Can I change the currency or language?", "Currency: Settings, Region. For scanning, choose the receipt's language on the Scan page. The app screens are in English."],
   ["How can I lock the app so others cannot see my expenses?", "Settings, Security: turn on App lock to set a PIN, and Hide amounts to mask all money values."],

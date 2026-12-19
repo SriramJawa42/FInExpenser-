@@ -37,6 +37,8 @@ jobs:
       - name: Install packages
         run: npm install --no-audit --no-fund
       - name: Build web app
+        env:
+          VITE_SPLIT_SERVER_URL: ${{ vars.VITE_SPLIT_SERVER_URL }}
         run: npm run build
       - name: Create Android project
         run: npx cap add android

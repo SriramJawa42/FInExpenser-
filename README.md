@@ -68,3 +68,6 @@ Removing an option that is still used is blocked; merge it into another option i
 ## Important
 Front-end only. Anyone with access to the browser can read or edit stored data, so this demonstrates access control but does not enforce it securely. For real security, move users, data, options and the audit log to a server that enforces roles.
 Tax figures are estimates for a resident individual; verify at incometax.gov.in.
+
+## Shared Split groups (v9.4)
+See [SHARED_GROUPS.md](SHARED_GROUPS.md) for deployment, private invitations and automatic synchronization.

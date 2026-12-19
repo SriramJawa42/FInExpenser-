@@ -1,6 +1,6 @@
 // Changes to a group, written as small pure functions: (group) => group. Every change is versioned and written to the activity log.
-import { uid } from "./utils";
-import { validPhone, waInvite, waNumber } from "./split/whatsapp";
+import { uid } from "./utils.js";
+import { validPhone, waInvite, waNumber } from "./split/whatsapp.js";
 
 const LOG_MAX = 200;
 export const LOCKED_MSG = "This group is locked. Unlock it to change expenses.";
