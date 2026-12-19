@@ -20,7 +20,8 @@ function period(low) {
 
 export function askData(question, data, fmt) {
   const low = String(question || "").toLowerCase();
-  if (!data.tx.length) return null;
+  if (/\b(how (?:can|should|do) i|tips|ideas|advice|recommend|should i|how to)\b/.test(low)) return null;
+  // Empty records should produce a truthful zero for recognised questions.
   const per = period(low);
   const income = /\b(earn\w*|income|salary|received|credited)\b/.test(low) && !/\bspen[dt]\b/.test(low);
   const rows = data.tx.filter((x) => per.test(x.date));
@@ -43,9 +44,16 @@ export function askData(question, data, fmt) {
     return `${per.label[0].toUpperCase() + per.label.slice(1)} you spent ${money(tot)}. Top categories: ${b.map(([n, a]) => `${n} ${money(a)} (${Math.round(a / tot * 100)}%)`).join(", ")}.`;
   }
   if (/\b(average|avg|per day|daily|a day)\b/.test(low) && /\b(spen[dt]|expens)/.test(low)) {
-    const days = Math.max(1, new Date().getDate());
-    const tot = sumOf(data.tx.filter((x) => x.type === "expense" && ym(x.date) === ym(today())));
-    return `You're averaging ${money(tot / days)} a day this month (${money(tot)} over ${days} day${days > 1 ? "s" : ""}).`;
+    const now=new Date(), t=today(), last=new Date(now.getFullYear(),now.getMonth(),0);
+    let days=now.getDate();
+    if(per.label==="today"||per.label==="yesterday")days=1;
+    else if(per.label==="this week")days=Math.round((parseISO(t)-parseISO(startOfWeek(t)))/86400000)+1;
+    else if(per.label==="last week")days=7;
+    else if(per.label==="last month")days=last.getDate();
+    else if(per.label==="this year")days=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,1))/86400000)+1;
+    else if(per.label.startsWith("the last"))days=Math.max(1,Number(per.label.match(/\d+/)?.[0])||1);
+    const tot=sumOf(cat?exp.filter(x=>x.category===cat):exp);
+    return `Average daily expense ${per.label}: ${money(tot/days)} (${money(tot)} over ${days} day(s)).`;
   }
   if (/\b(how many)\b.{0,20}\b(transactions?|expenses?|payments?|entries)\b/.test(low)) return `You have ${rows.length} transaction${rows.length === 1 ? "" : "s"} ${per.label}: ${exp.length} expense${exp.length === 1 ? "" : "s"} and ${inc.length} income.`;
   if (/\b(budget)\b.{0,16}\b(left|remaining|remain)\b|\b(left|remaining)\b.{0,14}\bbudget\b|\bhow much (?:can|could) i (?:still )?spend\b/.test(low)) {
@@ -68,10 +76,12 @@ export function askData(question, data, fmt) {
     return i ? `${per.label[0].toUpperCase() + per.label.slice(1)}: income ${money(i)}, spending ${money(e)}, so ${i - e >= 0 ? "saved" : "overspent by"} ${money(Math.abs(i - e))}.` : `${per.label[0].toUpperCase() + per.label.slice(1)} you spent ${money(e)}. No income is recorded for that period.`;
   }
   if (asksSum || cat || byNote.length) {
-    if (income) return `Your income ${per.label} is ${money(sumOf(inc))} across ${inc.length} entr${inc.length === 1 ? "y" : "ies"}.`;
-    const pick = cat ? exp.filter((x) => x.category === cat) : byNote.length ? byNote : exp;
+    if(income){const selected=cat?inc.filter(x=>x.category===cat):inc;return `Your income${cat?" from "+cat:""} ${per.label} is ${money(sumOf(selected))} across ${selected.length} entr${selected.length===1?"y":"ies"}.`;}
+    const namedMerchant = kw && !/^(?:this|last|today|yesterday|the|a|my|all|month|week|year|money|expenses|spending)\b/.test(kw.trim());
+    const method=[...new Set(data.tx.map(x=>x.method).filter(Boolean))].find(m=>new RegExp("\\b"+m.replace(/[^a-z0-9 ]/gi,"")+"\\b","i").test(low));
+    const pick = cat ? exp.filter((x) => x.category === cat) : method ? exp.filter(x=>x.method===method) : namedMerchant ? byNote : exp;
     if (!asksSum && !cat && !byNote.length) return null;
-    const what = cat ? ` on ${cat}` : byNote.length ? ` on ${kw.trim()}` : "";
+    const what = cat ? ` on ${cat}` : method ? ` via ${method}` : namedMerchant ? ` on ${kw.trim()}` : "";
     return pick.length ? `You spent ${money(sumOf(pick))}${what} ${per.label}, across ${pick.length} transaction${pick.length === 1 ? "" : "s"}.` : `No spending${what} recorded ${per.label}.`;
   }
   return null;

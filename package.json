@@ -21,7 +21,8 @@
     "test:server": "node scripts/test-server.mjs",
     "test:whatsapp": "esbuild scripts/test-whatsapp.mjs --bundle --platform=node --format=esm --outfile=.tmp-wa.mjs && node .tmp-wa.mjs",
     "test:group-sync": "node scripts/test-group-sync.mjs",
-    "test": "npm run test:guardrail && npm run test:server && npm run test:core && npm run test:whatsapp && npm run test:group-sync"
+    "test:enhanced-ai": "esbuild scripts/test-enhanced-ai.mjs --bundle --platform=node --format=esm --outfile=.tmp-enhanced-ai.mjs && node .tmp-enhanced-ai.mjs",
+    "test": "npm run test:guardrail && npm run test:server && npm run test:core && npm run test:whatsapp && npm run test:group-sync && npm run test:enhanced-ai"
   },
   "dependencies": {
     "@aparajita/capacitor-biometric-auth": "^8.0.2",

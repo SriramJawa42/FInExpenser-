@@ -23,15 +23,21 @@ export function lockedFor() {
   try { return Math.max(0, Number(localStorage.getItem(LOCK) || 0) - Date.now()); } catch { return 0; }
 }
 
-export async function askServer({ question, page, summary }, cfg) {
-  const base = (cfg.url || "").trim().replace(/\/+$/, "");
+export function advisorBase(cfg) {
+  const explicit=(cfg.url||"").trim();
+  if(explicit)return explicit.replace(/\/+$/,"");
+  if(!isNative())return "";
+  try{return (localStorage.getItem("spendsense:split-server")||import.meta.env.VITE_SPLIT_SERVER_URL||"").trim().replace(/\/+$/,"");}catch{return "";}
+}
+export async function askServer({ question, page, summary, previousQuestion }, cfg) {
+  const base = advisorBase(cfg);
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 25000);
+  const timer = setTimeout(() => ctrl.abort(), 55000);
   try {
     const r = await fetch(`${base}/api/advisor`, {
       method: "POST", signal: ctrl.signal,
       headers: { "content-type": "application/json", ...(cfg.code ? { "x-advisor-code": cfg.code } : {}) },
-      body: JSON.stringify({ question, page, summary }),
+      body: JSON.stringify({ question, page, summary, previousQuestion }),
     });
     const j = await r.json().catch(() => null);
     return j || { ok: false, error: "bad_response" };
@@ -40,7 +46,7 @@ export async function askServer({ question, page, summary }, cfg) {
 }
 
 // The app can call the server when it is hosted with the server (website) or when a server address is set (APK).
-export const serverPossible = (cfg) => cfg.enabled && (!!(cfg.url || "").trim() || !isNative());
+export const serverPossible = (cfg) => cfg.enabled && (!!advisorBase(cfg) || !isNative());
 
 // Sends one receipt photo to the server's AI reader (only when the person has switched AI reading on).
 export async function askScan(payload, cfg) {

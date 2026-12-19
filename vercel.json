@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/advisor.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     },
     "api/scan.js": {
       "maxDuration": 60
