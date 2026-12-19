@@ -25,19 +25,15 @@ The app signs in with Google directly. You need your own "OAuth client ID" so Go
 - Keep `android-debug.keystore` in the repository. If it changes, the SHA-1 changes and Google sign-in stops working.
 - Imported emails are drafts you confirm first. Bank alerts are preselected; other receipts are unticked because the amount may be wrong.
 
-## Sign in with Google and share Split with friends (no extra setup)
+## Sign in with Google (no extra setup)
 It uses the same client ID and Google project as above.
 - **Continue with Google** on the sign-in screen opens your Google account and signs you into the matching SpendSense account. The first time, it creates one. To use Google with an account you already have, sign in normally and go to Settings > Security > Google sign-in > Link.
-- **Share a Split group:** Split > open a group > enter your friend's Google email > Share. The app saves the group as a small file in your Google Drive ("SpendSense split - group name") and shares it with that email. Your friend opens Split > **Find groups shared with me** > tap the group, then picks their name under **I am**. Changes appear on both phones within about 15 seconds.
-- Add every friend's Gmail under **Audience / Test users** in the consent screen while the project is in Testing mode, otherwise Google blocks them.
-- Sharing asks for full Google Drive access, because Google only lets an app open a shared file with that permission. The app only touches files named "SpendSense split - ...". Google shows an "unverified app" warning in Testing mode: choose Advanced, then continue.
-- If two people save at the very same moment, the app re-reads the newest copy first, so edits are merged and not lost. Deleting an entry at the same instant as someone else edits it can bring it back; delete it again.
 
-## Everyone in the group keeps the same Split (v9.1)
-- In the group, open **Members** and type each person's Google email next to their name, then tap **Share group with these members**. Do this once.
-- Each friend installs the same APK, signs in, and taps **Connect Google** on the Split page once. After that the group appears on their phone by itself and "YOU" is already set to their name.
-- From then on every phone can add, edit, delete and settle. A change shows on your own phone immediately and reaches everyone else within about 8 seconds while their app is open. If someone is offline, their changes wait on their phone and go out when they reconnect.
-- When someone else changes something you see a short message, for example "Goa Trip: Ravi added Hotel ₹9,000". The Activity list keeps the full history with names.
-- If two people save at the same instant, each phone notices a change that got overwritten and sends it again, so nothing is lost.
-- Phones whose app is closed update the next time the app is opened. Pop-up notifications while the app is closed would need a server and are not included.
-- Add every friend's Gmail under Test users on the Google consent screen while the project is in Testing mode.
+## Split groups use WhatsApp, not Google (v9.2)
+Split no longer uses Google Drive or Gmail. Nothing in Split needs a Google account or any Google setup.
+- **Link your WhatsApp group (optional):** in WhatsApp open the group, tap its name, then **Invite via link > Copy link**. In Split, open the group and paste it under **WhatsApp group**. The **Open group chat** button then takes you straight to that chat.
+- **Send to the group:** **Send balances** (and the **WhatsApp** button next to Share) opens WhatsApp with the balances written out. Pick your group chat and tap Send. After you add an expense or record a payment, a **Tell the group** button appears for a few seconds.
+- **Remind someone:** each payment under Settle up has a **Remind** button. If you saved that person's WhatsApp number under **Members**, it opens their own chat; otherwise WhatsApp asks you to pick one.
+- **Numbers:** a 10-digit number is taken as India (+91). For any other country, type the country code first, for example +44.
+- WhatsApp does not let an app read or post in a group chat, so SpendSense only opens WhatsApp with the message ready, and nothing is sent until you tap Send. Each phone keeps its own copy of a group; phones are no longer kept in step automatically.
+- Groups that were shared through Google Drive earlier keep all their data and now behave like any other group on that phone. Their old Drive files are not deleted; remove them from Google Drive yourself if you wish.

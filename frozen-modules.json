@@ -1,5 +1,5 @@
 {
-  "note": "v7 baseline. Run: npm run verify-frozen",
+  "note": "v7 baseline. src/pages/Split.jsx re-baselined in v9.2 (Google Drive sharing replaced by WhatsApp). Run: npm run verify-frozen",
   "files": {
     "api/_lib/common.js": "1cc16d4639a5a9d3029d689b5adcccdc6967b1167ff744a23db30593d4361122",
     "api/_lib/scanCheck.js": "c9f3a406d266d6dac2f37015e1cd00b8f5829a018f8527497b7b8d1ef14bfd99",
@@ -50,7 +50,7 @@
     "src/pages/Scan.jsx": "b654b7e3d4e67ceef3f99333a74ade9074de7a105a4afd8a1bf6db22a1a3cc20",
     "src/pages/Scheduled.jsx": "ebc54c7a97588b1cca362c3c65b0f4fdd29ee6f03190a0f568b936ddc4ca050b",
     "src/pages/Settings.jsx": "226cbb837d9359dbb1b890c4aec0f2912932d0d8ef4bdf89229b41f1c8878066",
-    "src/pages/Split.jsx": "c7acf7ccd21c8142f272052cd193164b9713129857ba3675426c410268ac11b2",
+    "src/pages/Split.jsx": "755a26176919317f326ec91ab16d0b28aed58f4f42f3785fda8ca1c6efe77fb3",
     "src/pages/Tasks.jsx": "e7f4164bb4e8f9726db385674c682f6c773fcf47c63945dae9f2c71ac39a042e",
     "src/pages/Users.jsx": "18a1d1d19b23fdf22d9c0e3270861bd659c7da2c34a7e3091efff256ba85b5fe",
     "src/reports.js": "1de234ce0af44b221cd8b8df94579a0bc8069baae9f84358aacf3df7c495dbb0",

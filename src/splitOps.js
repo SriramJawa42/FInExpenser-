@@ -1,6 +1,6 @@
-// Changes to a group, written as small pure functions: (group) => group. The same ones run on this phone for private groups
-// and on the newest Drive copy for shared groups, so both behave the same. Every change is versioned and written to the activity log.
+// Changes to a group, written as small pure functions: (group) => group. Every change is versioned and written to the activity log.
 import { uid } from "./utils";
+import { validPhone, waInvite, waNumber } from "./split/whatsapp";
 
 const LOG_MAX = 200;
 export const LOCKED_MSG = "This group is locked. Unlock it to change expenses.";
@@ -33,47 +33,28 @@ export const opRestoreItem = (id, by, text) => (d) => {
   if (!it || !it.deleted) return d;
   return logged({ ...d, items: d.items.map((i) => (i.id === id ? touch(i, { deleted: false }, by) : i)) }, by, text);
 };
-export const opAddMember = (name, by, email) => (d) => {
+export const opAddMember = (name, by, phone) => (d) => {
   guard(d);
   if (d.members.includes(name)) return d;
-  const emails = email ? { ...(d.emails || {}), [name]: String(email).trim().toLowerCase() } : d.emails;
-  return logged({ ...d, members: [...d.members, name], ...(emails ? { emails } : {}) }, by, `added ${name} to the group`);
+  const phones = phone && validPhone(phone) ? { ...(d.phones || {}), [name]: waNumber(phone) } : d.phones;
+  return logged({ ...d, members: [...d.members, name], ...(phones ? { phones } : {}) }, by, `added ${name} to the group`);
 };
-// Which Google account is this member? Lets their phone join the group on its own and know who "I" am.
-export const opSetEmail = (member, email, by) => (d) => {
-  const next = { ...(d.emails || {}) }; const v = String(email || "").trim().toLowerCase();
+// A member's WhatsApp number, used to open their chat for invites and payment reminders. The number itself is not written to the log.
+export const opSetPhone = (member, phone, by) => (d) => {
+  const next = { ...(d.phones || {}) }; const v = validPhone(phone) ? waNumber(phone) : "";
   if (v) next[member] = v; else delete next[member];
-  return (d.emails || {})[member] === (next[member] || undefined) ? d : logged({ ...d, emails: next }, by, v ? `linked ${member}'s Google account` : `unlinked ${member}'s Google account`);
+  return (d.phones || {})[member] === (next[member] || undefined) ? d : logged({ ...d, phones: next }, by, v ? `saved ${member}'s WhatsApp number` : `removed ${member}'s WhatsApp number`);
+};
+// The invite link of the WhatsApp group this Split group talks in. An empty value removes it.
+export const opSetWaLink = (link, by) => (d) => {
+  const v = waInvite(link);
+  if ((d.wa || "") === v) return d;
+  const { wa, ...rest } = d;
+  return logged(v ? { ...rest, wa: v } : rest, by, v ? "linked the WhatsApp group" : "removed the WhatsApp group link");
 };
 export const opSetLocked = (locked, by) => (d) => (!!d.locked === !!locked ? d : logged({ ...d, locked: !!locked }, by, locked ? "locked the group" : "unlocked the group"));
 export const opSetUpi = (member, vpa, by) => (d) => {
   const next = { ...(d.upi || {}) }; const v = String(vpa || "").trim();
   if (v) next[member] = v; else delete next[member];
   return (d.upi || {})[member] === (next[member] || undefined) ? d : logged({ ...d, upi: next }, by, v ? `set ${member}'s UPI ID` : `removed ${member}'s UPI ID`);
-};
-
-// ---------- queued changes ----------
-// A change is stored as a small plain object so it can wait in the phone's outbox (offline) and be sent later.
-export const spec = {
-  add: (item, by, text) => ({ t: "add", item, by, text, sid: uid() }),
-  edit: (item, by, text) => ({ t: "edit", item, by, text, sid: uid() }),
-  del: (id, by, text) => ({ t: "del", id, by, text, sid: uid() }),
-  restore: (id, by, text) => ({ t: "restore", id, by, text, sid: uid() }),
-  settle: (item, by, text) => ({ t: "settle", item, by, text, sid: uid() }),
-  member: (name, by, email) => ({ t: "member", name, email, by, sid: uid() }),
-  email: (member, email, by) => ({ t: "email", member, email, by, sid: uid() }),
-  lock: (locked, by) => ({ t: "lock", locked, by, sid: uid() }),
-  upi: (member, vpa, by) => ({ t: "upi", member, vpa, by, sid: uid() }),
-};
-const BUILD = {
-  add: (s) => opAddItem(s.item, s.by, s.text), edit: (s) => opEditItem(s.item, s.by, s.text), del: (s) => opDeleteItem(s.id, s.by, s.text),
-  restore: (s) => opRestoreItem(s.id, s.by, s.text), settle: (s) => opSettle(s.item, s.by, s.text), member: (s) => opAddMember(s.name, s.by, s.email), email: (s) => opSetEmail(s.member, s.email, s.by),
-  lock: (s) => opSetLocked(s.locked, s.by), upi: (s) => opSetUpi(s.member, s.vpa, s.by),
-};
-// The group change for a spec. The newest activity entry is stamped with the spec id so a save can be verified later.
-export const applySpec = (s) => (d) => {
-  const out = BUILD[s.t](s)(d);
-  if (out === d || !out.log?.length) return out;
-  const log = out.log.slice(); log[log.length - 1] = { ...log[log.length - 1], op: s.sid };
-  return { ...out, log };
 };

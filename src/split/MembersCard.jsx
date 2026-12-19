@@ -1,42 +1,44 @@
 import { useState } from "react";
-import { Check, Mail } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import { validPhone, waNumber } from "./whatsapp";
 
-const okMail = (v) => /^\S+@\S+\.\S+$/.test(String(v || "").trim());
-
-// Everyone in the group, with the Google account each person signs in with. Once a member has an email, the group is
-// shared with them and appears on their phone by itself, so they can add their own spending.
-export default function MembersCard({ g, locked, busy, canShare, onEmail, onInvite, onAdd, onShareGroup }) {
-  const [nm, setNm] = useState(""), [em, setEm] = useState("");
-  const invited = new Set((g.sharedWith || []).map((e) => e.toLowerCase()));
-  const submit = (ev) => { ev.preventDefault(); const n = nm.trim(); if (!n || g.members.includes(n)) return; if (em.trim() && !okMail(em)) return; onAdd(n, em.trim()); setNm(""); setEm(""); };
+// Everyone in the group, with an optional WhatsApp number. With a number, payment reminders and invites open that
+// person's own chat instead of asking you to pick one.
+export default function MembersCard({ g, meName, locked, onPhone, onInvite, onAdd }) {
+  const [nm, setNm] = useState(""), [ph, setPh] = useState("");
+  const phones = g.phones || {};
+  const badNew = ph.trim() && !validPhone(ph);
+  const submit = (ev) => { ev.preventDefault(); const n = nm.trim(); if (!n || g.members.includes(n) || badNew) return; onAdd(n, ph.trim()); setNm(""); setPh(""); };
   return (
     <section className="card">
       <h4 className="mb-1 font-semibold">Members</h4>
-      <p className="mb-3 text-xs text-dim">{canShare ? "Add each person's Google email. Their phone gets this group by itself, and whatever anyone adds shows up for everyone." : "Add members by name."}</p>
+      <p className="mb-3 text-xs text-dim">Add each person's WhatsApp number to message them directly. A 10-digit number is taken as India (+91); for any other country start with the country code.</p>
       <div className="grid gap-2">
         {g.members.map((m) => {
-          const e = (g.emails || {})[m] || "";
+          const p = phones[m] || "";
           return (
             <div key={m} className="grid gap-1">
-              <div className="flex items-center justify-between text-sm"><span className="font-semibold">{m}{g.me === m && <span className="ml-1.5 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-accent">YOU</span>}</span>
-                {canShare && e && g.shared && (invited.has(e.toLowerCase()) || g.owner?.toLowerCase() === e.toLowerCase() ? <span className="flex items-center gap-1 text-xs text-ok"><Check size={13} /> Has access</span> : <button className="ghost !py-1" disabled={busy || !okMail(e)} onClick={() => onInvite(m, e)}><Mail size={13} /> Invite</button>)}
+              <div className="flex items-center justify-between text-sm"><span className="font-semibold">{m}{meName === m && <span className="ml-1.5 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-accent">YOU</span>}</span>
+                {g.wa && p && meName !== m && <button className="ghost !py-1" onClick={() => onInvite(m)}><MessageCircle size={13} /> Invite</button>}
               </div>
-              {canShare && <EmailInput key={e} label={`${m} Google email`} value={e} disabled={busy} onSave={(v) => onEmail(m, v)} />}
+              <PhoneInput key={p} label={`${m} WhatsApp number`} value={p} onSave={(v) => onPhone(m, v)} />
             </div>
           );
         })}
       </div>
       <form onSubmit={submit} className="mt-3 grid gap-1.5 border-t border-line pt-3">
-        <div className="grid grid-cols-2 gap-1.5"><input aria-label="New member name" placeholder="Name" value={nm} maxLength={24} disabled={locked} onChange={(ev) => setNm(ev.target.value)} />{canShare && <input aria-label="New member Google email" type="email" placeholder="Google email (optional)" value={em} disabled={locked} onChange={(ev) => setEm(ev.target.value)} />}</div>
-        <button className="ghost justify-center" disabled={locked || !nm.trim()}>Add member</button>
+        <div className="grid grid-cols-2 gap-1.5">
+          <input aria-label="New member name" placeholder="Name" value={nm} maxLength={24} disabled={locked} onChange={(ev) => setNm(ev.target.value)} />
+          <input aria-label="New member WhatsApp number" type="tel" inputMode="tel" placeholder="WhatsApp number (optional)" value={ph} disabled={locked} onChange={(ev) => setPh(ev.target.value)} className={badNew ? "!border-danger" : ""} />
+        </div>
+        <button className="ghost justify-center" disabled={locked || !nm.trim() || !!badNew}>Add member</button>
       </form>
-      {canShare && !g.shared && <button className="btn mt-3 w-full" disabled={busy} onClick={onShareGroup}>{busy ? "Sharing…" : "Share group with these members"}</button>}
     </section>
   );
 }
 
-function EmailInput({ label, value, onSave, disabled }) {
-  const [v, setV] = useState(value);
-  const bad = v.trim() && !okMail(v);
-  return <input aria-label={label} type="email" placeholder="Google email" value={v} disabled={disabled} onChange={(e) => setV(e.target.value)} onBlur={() => { if (!bad && v.trim().toLowerCase() !== value) onSave(v.trim()); }} className={`!py-1 text-sm ${bad ? "!border-danger" : ""}`} />;
+function PhoneInput({ label, value, onSave }) {
+  const [v, setV] = useState(value ? `+${value}` : "");
+  const bad = v.trim() && !validPhone(v);
+  return <input aria-label={label} type="tel" inputMode="tel" placeholder="WhatsApp number" value={v} onChange={(e) => setV(e.target.value)} onBlur={() => { if (!bad && waNumber(v) !== value) onSave(v.trim()); }} className={`!py-1 text-sm ${bad ? "!border-danger" : ""}`} />;
 }
