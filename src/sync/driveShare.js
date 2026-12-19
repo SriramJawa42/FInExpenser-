@@ -58,12 +58,16 @@ async function call(url, opts = {}, retry = true) {
   return r;
 }
 
-const clean = (d) => ({ v: 1, name: String(d.name || ""), members: Array.isArray(d.members) ? d.members : [], items: Array.isArray(d.items) ? d.items : [] });
+const clean = (d) => ({
+  v: 2, name: String(d.name || ""), members: Array.isArray(d.members) ? d.members : [], items: Array.isArray(d.items) ? d.items : [],
+  locked: !!d.locked, log: Array.isArray(d.log) ? d.log.slice(-200) : [],
+  upi: d.upi && typeof d.upi === "object" && !Array.isArray(d.upi) ? d.upi : {}, emails: d.emails && typeof d.emails === "object" && !Array.isArray(d.emails) ? d.emails : {},
+});
 
 export async function createGroupFile(g) {
   const b = "ssb" + Math.random().toString(36).slice(2);
   const base = Date.now() - g.items.length;
-  const doc = clean({ name: g.name, members: g.members, items: g.items.map((it, i) => ({ ...it, ts: it.ts || base + i })) });
+  const doc = clean({ ...g, items: g.items.map((it, i) => ({ ...it, ts: it.ts || base + i })) });
   const meta = { name: `${PREFIX}${g.name}`, mimeType: "application/json" };
   const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(doc)}\r\n--${b}--`;
   const r = await call(`${UPLOAD}?uploadType=multipart&fields=id`, { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${b}` }, body });
@@ -88,13 +92,17 @@ export const fileVersion = async (id) => (await (await call(`${FILES}/${id}?fiel
 export async function readGroup(id) { return clean(await (await call(`${FILES}/${id}?alt=media`)).json()); }
 async function writeGroup(id, doc) { await call(`${UPLOAD}/${id}?uploadType=media`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(clean(doc)) }); }
 
-// Read the newest copy, apply one change, write it back. Reading right before writing keeps two phones from overwriting each other.
-export async function changeGroup(id, fn) {
-  const doc = await readGroup(id);
-  const next = clean(fn(doc));
-  await writeGroup(id, next);
-  return next;
+// Read the newest copy, apply one change, write it back, then read again to make sure the change survived.
+// If another phone saved at the same instant and overwrote it, the change is applied again (the changes are safe to repeat).
+export async function changeGroup(id, fn, sid) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const doc = await readGroup(id);
+    const out = fn(doc);
+    if (out === doc) return doc; // nothing to change, or already applied
+    await writeGroup(id, out);
+    if (!sid) return clean(out);
+    const back = await readGroup(id);
+    if ((back.log || []).some((l) => l.op === sid)) return back;
+  }
+  throw new Error("Could not save because others are editing at the same time. Try again.");
 }
-export const opAddItem = (item) => (d) => ({ ...d, items: d.items.some((i) => i.id === item.id) ? d.items : [...d.items, { ...item, ts: item.ts || Date.now() }] });
-export const opRemoveItem = (id) => (d) => ({ ...d, items: d.items.filter((i) => i.id !== id) });
-export const opAddMember = (name) => (d) => ({ ...d, members: d.members.includes(name) ? d.members : [...d.members, name] });

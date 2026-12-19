@@ -32,3 +32,12 @@ It uses the same client ID and Google project as above.
 - Add every friend's Gmail under **Audience / Test users** in the consent screen while the project is in Testing mode, otherwise Google blocks them.
 - Sharing asks for full Google Drive access, because Google only lets an app open a shared file with that permission. The app only touches files named "SpendSense split - ...". Google shows an "unverified app" warning in Testing mode: choose Advanced, then continue.
 - If two people save at the very same moment, the app re-reads the newest copy first, so edits are merged and not lost. Deleting an entry at the same instant as someone else edits it can bring it back; delete it again.
+
+## Everyone in the group keeps the same Split (v9.1)
+- In the group, open **Members** and type each person's Google email next to their name, then tap **Share group with these members**. Do this once.
+- Each friend installs the same APK, signs in, and taps **Connect Google** on the Split page once. After that the group appears on their phone by itself and "YOU" is already set to their name.
+- From then on every phone can add, edit, delete and settle. A change shows on your own phone immediately and reaches everyone else within about 8 seconds while their app is open. If someone is offline, their changes wait on their phone and go out when they reconnect.
+- When someone else changes something you see a short message, for example "Goa Trip: Ravi added Hotel ₹9,000". The Activity list keeps the full history with names.
+- If two people save at the same instant, each phone notices a change that got overwritten and sends it again, so nothing is lost.
+- Phones whose app is closed update the next time the app is opened. Pop-up notifications while the app is closed would need a server and are not included.
+- Add every friend's Gmail under Test users on the Google consent screen while the project is in Testing mode.

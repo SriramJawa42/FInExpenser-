@@ -13,12 +13,11 @@ import Settings from "./pages/Settings";
 import Scan from "./pages/Scan";
 import Tasks from "./pages/Tasks";
 import Split from "./pages/Split";
-import Ledger from "./pages/Ledger";
 import Hub from "./pages/Hub";
 import Help from "./pages/Help";
 import { Loan, Savings, Sip, TaxGst } from "./pages/Calculators";
 
-const PAGES = { dashboard: Dashboard, records: Records, insights: Insights, budgets: Budgets, accounts: Accounts, scheduled: Scheduled, scan: Scan, settings: Settings, tasks: Tasks, split: Split, ledger: Ledger, tax: TaxGst, sip: Sip, loan: Loan, savings: Savings, hub: Hub, help: Help };
+const PAGES = { dashboard: Dashboard, records: Records, insights: Insights, budgets: Budgets, accounts: Accounts, scheduled: Scheduled, scan: Scan, settings: Settings, tasks: Tasks, split: Split, tax: TaxGst, sip: Sip, loan: Loan, savings: Savings, hub: Hub, help: Help };
 
 class Boundary extends Component {
   state = { err: null };

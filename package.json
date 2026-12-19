@@ -18,10 +18,9 @@
     "android:open": "cap open android",
     "test:guardrail": "node scripts/test-guardrail.mjs",
     "test:core": "esbuild scripts/test-core.mjs --bundle --platform=node --format=esm --external:lucide-react --outfile=.tmp-core.mjs && node .tmp-core.mjs",
+    "test:sync": "esbuild scripts/test-sync.mjs --bundle --platform=node --format=esm --outfile=.tmp-sync.mjs && node .tmp-sync.mjs",
     "test:server": "node scripts/test-server.mjs",
-    "test:ledger": "node scripts/test-ledger.mjs && node scripts/test-ledger-transport.mjs",
-    "test:sql": "node scripts/test-sql.mjs",
-    "test": "npm run test:guardrail && npm run test:server && npm run test:core && npm run test:ledger"
+    "test": "npm run test:guardrail && npm run test:server && npm run test:core && npm run test:sync"
   },
   "dependencies": {
     "@aparajita/capacitor-biometric-auth": "^8.0.2",

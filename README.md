@@ -24,9 +24,6 @@ See PHONE.md: HTTPS dev server for your phone (`npm run dev:phone`), deploying o
 The logic of every v3 module is frozen. `frozen-modules.json` holds a checksum for each of 25 files; run `npm run verify-frozen` to confirm none changed.
 v4 changed only the shell and styling: `src/index.css`, `src/components/Layout.jsx`, `src/components/Modal.jsx`, `src/App.jsx` (route and error boundary), plus the new Scan module.
 
-## v8: Group Ledger
-Live multi-device group expenses with offline queue, audit log, trends, budgets, CSV and PDF. See LEDGER.md. Edits to frozen files: only the route in `src/App.jsx` and one nav entry in `src/components/Layout.jsx`.
-
 ## v7: SpendSense
 Renamed from FinExpenser (internal storage keys are unchanged, so existing data and accounts keep working).
 - New pages: **Records** (ledger by day, swipe to delete), **Budgets** (per-category limits, savings goal), **Accounts** (balances, transfers), **Scheduled** (daily, weekly, monthly, yearly), **Help** (guide and FAQ).
